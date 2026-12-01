@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Task Monitoring & Workload Dashboard</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Font: Inter & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <!-- Left: Brand & Real-Time Thailand Clock -->
+        <div class="flex flex-wrap items-center justify-between xl:justify-start gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-600 text-white flex items-center justify-center shadow-sm shrink-0">
+              <i class="fa-solid fa-layer-group text-lg"></i>
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Team Task Monitoring & Workload</h1>
+              <p class="text-[11px] text-slate-500">Smart Companion Layer • Real-time SLA, Checkpoints & OneDrive Sync</p>
+            </div>
+          </div>
+
+          <!-- Real-Time Thailand Clock Pill -->
+          <div class="flex items-center gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-slate-300 hidden sm:inline">Today (TH):</span>
+            <span id="realtime-date-th" class="font-semibold">--/--/----</span>
+            <span class="text-slate-500">|</span>
+            <span id="realtime-clock-th" class="font-mono font-bold text-emerald-300">00:00:00</span>
+          </div>
+        </div>
+
+        <!-- Right: Auth, OneDrive & Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- RBAC Employee ID Auth Widget -->
+          <div id="auth-status-bar" class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+            <span id="auth-mode-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+              <i class="fa-solid fa-lock text-slate-500"></i>
+              <span>โหมดอ่านอย่างเดียว (View-Only)</span>
+            </span>
+            <button id="btn-open-auth" onclick="openAuthModal()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
+              ยืนยันรหัสพนักงาน
+            </button>
+            <button id="btn-logout-auth" onclick="logoutEditor()" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-100 text-rose-700 hover:bg-rose-200 transition cursor-pointer">
+              <i class="fa-solid fa-right-from-bracket mr-1"></i>ล็อกสิทธิ์
+            </button>
+          </div>
+
+          <!-- OneDrive Direct File Sync Button -->
+          <button id="btn-onedrive-sync" onclick="openOneDriveModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition cursor-pointer">
+            <i class="fa-solid fa-cloud text-sky-600"></i>
+            <span id="header-onedrive-label">เชื่อมต่อ OneDrive</span>
+            <span id="header-onedrive-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </button>
+
+          <!-- EOD SEAT Closing Summary Button -->
+          <button onclick="openEodModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+            <i class="fa-regular fa-bell text-amber-600"></i>
+            <span>สรุปงานรอปิด SEAT (17:00)</span>
+            <span id="eod-badge-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white">0</span>
+          </button>
+
+          <!-- Editor-Only Action Buttons -->
+          <button id="btn-outlook-sync" onclick="simulateOutlookSync()" class="hidden editor-only inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">
+            <i class="fa-solid fa-envelope-open-text"></i>
+            <span>ดึงเมล Assign ใหม่</span>
+          </button>
+
+          <button id="btn-add-task" onclick="openAddTaskModal()" class="hidden editor-only inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs cursor-pointer">
+            <i class="fa-solid fa-plus"></i>
+            <span>เพิ่ม / นำเข้างาน</span>
+          </button>
+
+          <button id="btn-register-emp" onclick="openRegisterEmpModal()" class="hidden editor-only inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-xs cursor-pointer">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>ลงทะเบียนพนักงานในทีม</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- KPI SUMMARY CARDS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">งานที่กำลังถือทั้งหมด</p>
+          <h2 id="kpi-total" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">Active Tasks ในระบบทีม</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-briefcase"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">ใกล้กำหนด / เกิน SLA</p>
+          <h2 id="kpi-urgent" class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1">0</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">เหลือ ≤ 2 วัน หรือเลย Due Date</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Waiting โรงงาน (หยุด SLA)</p>
+          <h2 id="kpi-waiting" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">รอคำตอบ/ราคาจากโรงงาน</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">เสร็จแล้ว (รอปิด SEAT)</p>
+          <h2 id="kpi-pending-close" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">หยุดนับเวลา • รอปิดตอน 17:00</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW SWITCHER TABS & ACTIVE PIC FILTER BANNER -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="inline-flex bg-slate-200/70 p-1 rounded-xl w-fit">
+        <button id="tab-btn-overview" onclick="switchView('overview')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer">
+          <i class="fa-solid fa-chart-column mr-1.5"></i>ภาพรวมภาระงาน & รายการงาน
+        </button>
+        <button id="tab-btn-timeline" onclick="switchView('timeline')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          <i class="fa-solid fa-bars-staggered mr-1.5"></i>ไทม์ไลน์กำหนดส่ง (Gantt View)
+        </button>
+      </div>
+
+      <div id="selected-pic-banner" class="hidden flex items-center gap-2 bg-indigo-50 border border-indigo-200 text-indigo-800 px-3.5 py-1.5 rounded-xl text-xs font-medium">
+        <i class="fa-solid fa-filter text-indigo-600"></i>
+        <span>กำลังกรองข้อมูลเฉพาะ: <strong id="selected-pic-name"></strong></span>
+        <button onclick="selectTeamMember(null)" class="ml-1 px-2 py-0.5 rounded-lg bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-[11px] font-semibold cursor-pointer">
+          แสดงทุกคน (Show All)
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: OVERVIEW (WORKLOAD + TASK TABLE) ==================== -->
+    <div id="view-overview" class="space-y-6">
+      <!-- Workload Chart + Team Readiness Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Bar Chart -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">สัดส่วนภาระงานรายบุคคล (Workload)</h3>
+              <p id="chart-subtitle" class="text-[11px] text-slate-500">แสดงภาพรวมสมาชิกทุกคน (คลิกชื่อด้านขวาเพื่อดูเฉพาะบุคคล)</p>
+            </div>
+            <button id="btn-reset-chart" onclick="selectTeamMember(null)" class="hidden text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+              ดูทุกคน
+            </button>
+          </div>
+          <div class="relative flex-1 min-h-[240px]">
+            <canvas id="workloadChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Right: Team Member Readiness Cards -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">สถานะความพร้อมของสมาชิกในทีม (PIC Capacity)</h3>
+              <p class="text-[11px] text-slate-500">คลิกที่การ์ดสมาชิกเพื่อกรองกราฟภาระงาน ตารางงาน และไทม์ไลน์เฉพาะคนนั้น</p>
+            </div>
+            <button onclick="selectTeamMember(null)" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              แสดงทุกคน (Show All)
+            </button>
+          </div>
+
+          <div id="team-capacity-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[270px] overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Task Monitoring Table -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">รายการติดตามงาน & Process Checkpoints</h3>
+            <p class="text-[11px] text-slate-500">คลิกที่แถวงานเพื่อเปิดดูขั้นตอนย่อย (Checkpoints), ปรับสถานะ Waiting หรือดูประวัติอีเมล</p>
+          </div>
+
+          <!-- Filters -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="filter-search" oninput="renderAll()" type="text" placeholder="ค้นหา Job ID / ชื่องาน..." class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 w-44 sm:w-52" />
+            </div>
+
+            <select id="filter-status" onchange="renderAll()" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="ALL">ทุกสถานะ</option>
+              <option value="IN_PROGRESS">กำลังดำเนินการ</option>
+              <option value="WAITING">Waiting โรงงาน</option>
+              <option value="PENDING_CLOSE">เสร็จแล้ว (รอปิด SEAT)</option>
+            </select>
+
+            <select id="filter-type" onchange="renderAll()" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="ALL">ทุกประเภทงาน</option>
+              <option value="Quotation">ทำราคา (Quotation)</option>
+              <option value="Spec/Design">ตรวจสอบ Spec / แบบ</option>
+              <option value="Factory Coord">ประสานงานโรงงาน</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4 font-semibold">Job ID / ประเภท</th>
+                <th class="py-3 px-4 font-semibold">ชื่องาน / โครงการ</th>
+                <th class="py-3 px-4 font-semibold">ผู้รับผิดชอบ (PIC)</th>
+                <th class="py-3 px-4 font-semibold">ความคืบหน้า (Checkpoints)</th>
+                <th class="py-3 px-4 font-semibold">สถานะ</th>
+                <th class="py-3 px-4 font-semibold">กำหนดส่ง (Due Date)</th>
+                <th class="py-3 px-4 font-semibold text-right">หลักฐานเมล</th>
+              </tr>
+            </thead>
+            <tbody id="task-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: TIMELINE / GANTT VIEW ==================== -->
+    <section id="view-timeline" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">ไทม์ไลน์กำหนดส่งงาน (Team Gantt Timeline)</h3>
+          <p class="text-[11px] text-slate-500">เส้นประสีแดงคือวันที่ปัจจุบัน (เวลาประเทศไทย) • คลิกที่แถบงานเพื่อดูรายละเอียดและปรับสถานะ</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500"></span>กำลังดำเนินการ</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400"></span>Waiting โรงงาน</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>เสร็จแล้ว (รอปิด SEAT)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span>เกินกำหนด (Overdue)</span>
+        </div>
+      </div>
+      <div id="timeline-container" class="p-4 sm:p-5 overflow-x-auto">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== SLIDE-OVER DRAWER: TASK DETAIL, CHECKPOINTS & EMAIL LOGS ==================== -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="task-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-start justify-between gap-3 shrink-0">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="drawer-job-id" class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800">JOB-000</span>
+          <span id="drawer-job-type" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-slate-200 text-slate-700">Type</span>
+        </div>
+        <h3 id="drawer-title" class="text-sm sm:text-base font-bold text-slate-900 mt-1.5 leading-snug">Task Title</h3>
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1">
+          <span><i class="fa-regular fa-user mr-1"></i>PIC: <strong id="drawer-pic" class="text-slate-700">-</strong></span>
+          <span><i class="fa-regular fa-calendar mr-1"></i>Due: <strong id="drawer-due" class="text-slate-700">-</strong></span>
+        </div>
+      </div>
+      <button onclick="closeDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="p-6 overflow-y-auto flex-1 space-y-6">
+      <!-- View-Only Notice inside Drawer -->
+      <div id="drawer-readonly-banner" class="hidden p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-2">
+        <span><i class="fa-solid fa-lock mr-1.5 text-slate-500"></i>คุณกำลังดูในโหมดอ่านอย่างเดียว (View-Only)</span>
+        <button onclick="closeDrawer(); openAuthModal();" class="text-indigo-600 font-semibold hover:underline cursor-pointer">ยืนยันรหัสเพื่อแก้ไข</button>
+      </div>
+
+      <!-- 1-Click Status Toggle -->
+      <div>
+        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">1-Click Status Action (ควบคุม SLA)</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="btn-status-progress" onclick="changeTaskStatus('IN_PROGRESS')" class="drawer-edit-btn px-3 py-2.5 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-spinner"></i> กำลังดำเนินการ
+          </button>
+          <button id="btn-status-waiting" onclick="changeTaskStatus('WAITING')" class="drawer-edit-btn px-3 py-2.5 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-pause"></i> Waiting โรงงาน
+          </button>
+          <button id="btn-status-done" onclick="changeTaskStatus('PENDING_CLOSE')" class="drawer-edit-btn px-3 py-2.5 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-check-double"></i> เสร็จแล้ว (รอปิด)
+          </button>
+        </div>
+      </div>
+
+      <!-- Process Checkpoints -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Process Checkpoints</h4>
+          <span id="drawer-progress-text" class="text-xs font-bold text-indigo-600">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
+          <div id="drawer-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="drawer-checkpoints-list" class="space-y-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Multi-Email Thread / Revision Evidence Log -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">ประวัติหลักฐานอีเมล & Revision Log</h4>
+            <p class="text-[11px] text-slate-500">รวมเมลโต้ตอบหลายรอบ (Inquiry / Rev.0 / Rev.1 / Final) ไว้ในงานเดียว</p>
+          </div>
+        </div>
+
+        <div id="drawer-email-logs" class="space-y-2.5 mb-4">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Quick Add Evidence Form (Editor Only) -->
+        <form id="drawer-add-log-form" onsubmit="handleAddEmailLog(event)" class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="text-xs font-bold text-slate-700"><i class="fa-solid fa-paperclip text-indigo-600 mr-1"></i>บันทึกหลักฐานอีเมล / Revision เพิ่มเติม</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="log-stage-select" class="px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
+              <!-- Populated from task checkpoints -->
+            </select>
+            <select id="log-rev-select" class="px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
+              <option value="Inquiry">Inquiry (ขอราคา/ถามโรงงาน)</option>
+              <option value="Rev.0">Rev.0 (เสนอราคาครั้งแรก)</option>
+              <option value="Rev.1">Rev.1 (แก้ไขครั้งที่ 1)</option>
+              <option value="Rev.2">Rev.2 (แก้ไขครั้งที่ 2)</option>
+              <option value="Final Quote">Final Quote (ยืนยันราคาสุดท้าย)</option>
+              <option value="Follow-up">Follow-up (ตามงานโรงงาน)</option>
+            </select>
+          </div>
+          <input id="log-subject-input" type="text" required placeholder="วางหัวข้ออีเมล หรือ ลิงก์อ้างอิงสั้นๆ..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+          <div class="flex justify-end">
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
+              <i class="fa-solid fa-plus mr-1"></i>เพิ่มเข้า Log
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MODAL: VERIFY EMPLOYEE ID (RBAC AUTH) ==================== -->
+  <div id="auth-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-indigo-50 border-b border-indigo-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-indigo-950">ยืนยันสิทธิ์แก้ไขด้วยรหัสพนักงาน</h3>
+            <p class="text-[11px] text-indigo-700">เฉพาะ Group Leader หรือผู้ที่ได้รับการติ๊กยืนยันสิทธิ์เท่านั้น</p>
+          </div>
+        </div>
+        <button onclick="closeAuthModal()" class="text-indigo-700 hover:text-indigo-950 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">กรอกรหัสพนักงาน (Employee ID)</label>
+          <input type="text" id="auth-emp-input" required placeholder="เช่น ADMIN001" class="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+          <p id="auth-error-msg" class="hidden text-xs text-rose-600 mt-1.5 font-medium"></p>
+        </div>
+
+        <div class="bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-100 text-xs text-slate-600 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold text-indigo-900">
+              <i class="fa-solid fa-cloud mr-1 text-sky-600"></i>รายชื่อรหัสพนักงานที่มีสิทธิ์แก้ไข:
+            </div>
+            <span id="auth-onedrive-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">Local Storage</span>
+          </div>
+          <ul id="auth-registered-list" class="list-disc list-inside text-[11px] text-slate-600 space-y-0.5 pt-1 max-h-28 overflow-y-auto">
+            <!-- Populated dynamically by JS -->
+          </ul>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeAuthModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs cursor-pointer">
+            <i class="fa-solid fa-unlock mr-1"></i>ตรวจสอบและปลดล็อกสิทธิ์
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REGISTER TEAM MEMBER & EDIT PERMISSION ==================== -->
+  <div id="register-emp-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
+            <i class="fa-solid fa-users-gear"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-emerald-950">ลงทะเบียนพนักงานในทีม & กำหนดสิทธิ์</h3>
+            <p class="text-[11px] text-emerald-800">เพิ่มชื่อในทีมก่อน และติ๊กเครื่องหมายถูกเฉพาะผู้ที่ต้องการให้สิทธิ์แก้ไขข้อมูล</p>
+          </div>
+        </div>
+        <button onclick="closeRegisterEmpModal()" class="text-emerald-700 hover:text-emerald-950 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 overflow-y-auto">
+        <!-- Form: Add New Team Member -->
+        <form onsubmit="handleRegisterEmployee(event)" class="space-y-3.5 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-id-card text-emerald-600"></i>
+            <span>เพิ่มรายชื่อพนักงานเข้าสู่ทีม</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล <span class="text-rose-500">*</span></label>
+              <input type="text" id="reg-emp-fullname" required placeholder="เช่น สมชาย ใจดี" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสพนักงาน <span class="text-rose-500">*</span></label>
+              <input type="text" id="reg-emp-id" required placeholder="เช่น EMP010" class="w-full px-3 py-2 text-xs font-mono uppercase bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Checkbox Confirmation for Granting Edit Permission -->
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 transition cursor-pointer select-none">
+            <input type="checkbox" id="reg-emp-can-edit" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+            <div class="text-xs leading-snug">
+              <div class="font-semibold text-slate-800">ยืนยันการให้สิทธิ์แก้ไขข้อมูล (Grant Edit Permission)</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">หากไม่ติ๊กเครื่องหมายถูก จะเป็นการเพิ่มชื่อสมาชิกในทีมเท่านั้น (ดูหน้า Monitor ได้อย่างเดียว)</div>
+            </div>
+          </label>
+
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="submit" id="btn-submit-reg-emp" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-xs cursor-pointer">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>บันทึกพนักงาน & ซิงค์ลง OneDrive</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- OneDrive Quick Status Box -->
+        <div class="p-3.5 rounded-2xl border border-sky-200 bg-sky-50/60 flex items-center justify-between gap-3">
+          <div class="text-xs">
+            <div class="font-bold text-sky-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-cloud text-sky-600"></i>
+              <span id="reg-onedrive-status-text">ยังไม่ได้เชื่อมไฟล์ฐานข้อมูล OneDrive</span>
+            </div>
+            <p class="text-[11px] text-sky-800 mt-0.5">เมื่อเชื่อมไฟล์แล้ว ข้อมูลพนักงานและรายการงานจะบันทึกทับลงโฟลเดอร์ OneDrive อัตโนมัติ</p>
+          </div>
+          <button type="button" onclick="closeRegisterEmpModal(); openOneDriveModal();" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition shrink-0 cursor-pointer">
+            ตั้งค่า OneDrive
+          </button>
+        </div>
+
+        <!-- Registered Team Members List -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h4 class="text-xs font-bold text-slate-800">รายชื่อพนักงานในทีมทั้งหมด (<span id="reg-emp-count">0</span>)</h4>
+              <p class="text-[10px] text-slate-400">ติ๊กเครื่องหมายถูกด้านหน้าเพื่อยืนยันหรือยกเลิกสิทธิ์การแก้ไขข้อมูล</p>
+            </div>
+            <button type="button" onclick="reloadOneDriveFile(true)" class="text-[11px] text-sky-700 hover:text-sky-900 font-semibold cursor-pointer">
+              <i class="fa-solid fa-rotate mr-1"></i>ดึงข้อมูลล่าสุดจาก OneDrive
+            </button>
+          </div>
+          <div id="registered-emp-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ONEDRIVE DIRECT FILE SYNC ==================== -->
+  <div id="onedrive-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-sky-50 border-b border-sky-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center">
+            <i class="fa-solid fa-cloud"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-sky-950">เชื่อมต่อฐานข้อมูล OneDrive บริษัท</h3>
+            <p class="text-[11px] text-sky-800">Direct File Sync — เก็บข้อมูลทั้งหมดในโฟลเดอร์ OneDrive ทีม (ไม่ใช้ Premium License)</p>
+          </div>
+        </div>
+        <button onclick="closeOneDriveModal()" class="text-sky-700 hover:text-sky-950 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- Connection Status Card -->
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">สถานะการเชื่อมต่อไฟล์ฐานข้อมูล</span>
+            <span id="onedrive-status-pill" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">ยังไม่เชื่อมต่อ (Local)</span>
+          </div>
+          <div id="onedrive-file-info" class="text-xs text-slate-500">
+            ยังไม่ได้เลือกไฟล์ <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">team_database.json</code> จากโฟลเดอร์ OneDrive
+          </div>
+          <div id="onedrive-last-sync" class="text-[11px] text-slate-400 hidden"></div>
+        </div>
+
+        <!-- Primary Actions -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" onclick="connectOneDriveFile()" class="p-3.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-left transition cursor-pointer flex items-start gap-3">
+            <div class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0">
+              <i class="fa-regular fa-folder-open"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-sky-950">เปิดไฟล์จาก OneDrive</div>
+              <div class="text-[11px] text-sky-800 mt-0.5">เลือกไฟล์ <span class="font-mono">team_database.json</span> ที่มีอยู่แล้วในโฟลเดอร์แชร์</div>
+            </div>
+          </button>
+
+          <button type="button" id="btn-create-onedrive" onclick="createOneDriveFile()" class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-left transition cursor-pointer flex items-start gap-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-file-circle-plus"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-emerald-950">สร้างไฟล์ใหม่ลง OneDrive</div>
+              <div class="text-[11px] text-emerald-800 mt-0.5">บันทึกฐานข้อมูลชุดนี้เป็นไฟล์ใหม่ลงในโฟลเดอร์ OneDrive ทีม</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Secondary Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" id="btn-reload-onedrive" onclick="reloadOneDriveFile(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+            <i class="fa-solid fa-rotate text-sky-600"></i>
+            <span>โหลดข้อมูลล่าสุดจากไฟล์ OneDrive</span>
+          </button>
+
+          <button type="button" onclick="exportOneDriveFallback()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            <i class="fa-solid fa-download"></i>
+            <span>ดาวน์โหลดไฟล์ .json สำรอง</span>
+          </button>
+        </div>
+
+        <!-- Hidden Fallback File Input -->
+        <input type="file" id="fallback-onedrive-input" accept=".json,application/json" class="hidden" onchange="handleFallbackFileImport(event)" />
+
+        <!-- Usage Guide -->
+        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-[11px] text-slate-600 space-y-1">
+          <div class="font-bold text-indigo-950"><i class="fa-solid fa-circle-info mr-1 text-indigo-600"></i>วิธีใช้งานร่วมกันภายในทีมบน OneDrive</div>
+          <ul class="list-disc list-inside space-y-0.5">
+            <li><strong>ผู้มีสิทธิ์แก้ไข (Editor):</strong> กด <em>"สร้างไฟล์ใหม่ลง OneDrive"</em> หรือ <em>"เปิดไฟล์จาก OneDrive"</em> 1 ครั้งบน Chrome / Edge หลังจากนั้นทุกการแก้ไขจะบันทึกทับไฟล์ลงโฟลเดอร์ OneDrive อัตโนมัติ</li>
+            <li><strong>สมาชิกทีม (View-Only):</strong> กด <em>"เปิดไฟล์จาก OneDrive"</em> เพื่อดูข้อมูลล่าสุด และกด <em>"โหลดข้อมูลล่าสุด"</em> เพื่ออัปเดตหน้าจอได้ตลอดเวลา</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD NEW TASK ==================== -->
+  <div id="add-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-indigo-50 border-b border-indigo-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+            <i class="fa-solid fa-file-circle-plus"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-indigo-950">เพิ่ม / นำเข้างานใหม่เข้าสู่บอร์ดทีม</h3>
+            <p class="text-[11px] text-indigo-700">ระบบจะแตก Process Checkpoints ให้อัตโนมัติตามประเภทงานที่เลือก</p>
+          </div>
+        </div>
+        <button onclick="closeAddTaskModal()" class="text-indigo-700 hover:text-indigo-950 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleCreateTask(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">เลขที่งาน (Job ID)</label>
+            <input type="text" id="new-job-id" required class="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทงาน (Job Type)</label>
+            <select id="new-job-type" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
+              <option value="Quotation">ทำราคา (Quotation)</option>
+              <option value="Spec/Design">ตรวจสอบ Spec / แบบ</option>
+              <option value="Factory Coord">ประสานงานโรงงาน</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่องาน / รายละเอียดโครงการ</label>
+          <input type="text" id="new-job-title" required placeholder="เช่น ทำราคาตู้ MDB 2500A โครงการโรงงานใหม่..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ผู้รับผิดชอบ (PIC)</label>
+            <select id="new-job-pic" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
+              <!-- Populated dynamically from team members -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">กำหนดส่ง (Due Date)</label>
+            <input type="date" id="new-job-due" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddTaskModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs cursor-pointer">
+            <i class="fa-solid fa-plus mr-1"></i>สร้างงาน & ซิงค์ลง OneDrive
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EOD SEAT CLOSING REMINDER (17:00) ==================== -->
+  <div id="eod-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center">
+            <i class="fa-regular fa-bell"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-amber-950">สรุปงานรอปิดในระบบ SEAT (แจ้งเตือน 17:00 น.)</h3>
+            <p class="text-[11px] text-amber-800">รวมรายการงานที่ทำเสร็จแล้ว เพื่อเตือน PIC ทยอยอัปโหลดปิดงานในระบบหลัก</p>
+          </div>
+        </div>
+        <button onclick="closeEodModal()" class="text-amber-700 hover:text-amber-950 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div id="eod-list-container" class="space-y-2 max-h-56 overflow-y-auto">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-700">ตัวอย่างข้อความแจ้งเตือนเข้าแชทกลุ่ม (MS Teams / LINE)</span>
+            <button onclick="copyEodSummary()" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+              <i class="fa-regular fa-copy mr-1"></i>คัดลอกข้อความ
+            </button>
+          </div>
+          <textarea id="eod-preview-text" readonly rows="4" class="w-full text-[11px] font-mono bg-white border border-slate-200 rounded-lg p-2.5 text-slate-600 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="closeEodModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition cursor-pointer">
+            ปิดหน้าต่าง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==================== 1. REAL-TIME THAILAND CLOCK (Asia/Bangkok) ====================
+    function getThailandNow() {
+      const now = new Date();
+      const bkkString = now.toLocaleString('en-US', { timeZone: 'Asia/Bangkok' });
+      return new Date(bkkString);
+    }
+
+    function toDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getRelativeDateStr(offsetDays) {
+      const d = getThailandNow();
+      d.setDate(d.getDate() + offsetDays);
+      return toDateISO(d);
+    }
+
+    function formatDateThai(isoStr) {
+      if (!isoStr) return '-';
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      return `${d} ${months[m - 1]} ${y + 543}`;
+    }
+
+    function getDaysDiffFromToday(targetISO) {
+      const today = getThailandNow();
+      today.setHours(0, 0, 0, 0);
+      const [y, m, d] = targetISO.split('-').map(Number);
+      const target = new Date(y, m - 1, d);
+      target.setHours(0, 0, 0, 0);
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function updateRealTimeClock() {
+      const bkk = getThailandNow();
+      const hh = String(bkk.getHours()).padStart(2, '0');
+      const mm = String(bkk.getMinutes()).padStart(2, '0');
+      const ss = String(bkk.getSeconds()).padStart(2, '0');
+      const dateEl = document.getElementById('realtime-date-th');
+      const clockEl = document.getElementById('realtime-clock-th');
+      if (dateEl) dateEl.textContent = formatDateThai(toDateISO(bkk));
+      if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}`;
+    }
+
+    // ==================== 2. RBAC & ONEDRIVE DIRECT FILE SYNC ====================
+    const STORAGE_KEY_EDITORS = 'team_dashboard_employees_v3';
+    const STORAGE_KEY_TASKS = 'team_dashboard_tasks_v3';
+
+    const AVATAR_PALETTE = [
+      'bg-indigo-100 text-indigo-700',
+      'bg-emerald-100 text-emerald-700',
+      'bg-amber-100 text-amber-700',
+      'bg-sky-100 text-sky-700',
+      'bg-rose-100 text-rose-700',
+      'bg-violet-100 text-violet-700'
+    ];
+
+    // Production Default: เหลือไว้เฉพาะรหัส Group Leader ตั้งต้น 1 รหัสสำหรับเข้าไปลงทะเบียนทีมและสร้างไฟล์บน OneDrive
+    const DEFAULT_EMPLOYEES = {
+      'ADMIN001': { name: 'Group Leader (Admin)', role: 'Group Leader', canEdit: true }
+    };
+
+    const PROCESS_TEMPLATES = {
+      'Quotation': [
+        '1. รับบรีฟและตรวจสอบสเปกเบื้องต้น',
+        '2. ส่งขอราคา/สเปกโรงงาน (Inquiry)',
+        '3. คำนวณต้นทุน & จัดทำใบเสนอราคา (Rev.0)',
+        '4. ตรวจทานความถูกต้องโดย Leader',
+        '5. ส่งใบเสนอราคาสุดท้าย (Final Quote)'
+      ],
+      'Spec/Design': [
+        '1. รับแบบและรายการวัสดุ (BOQ)',
+        '2. ตรวจสอบข้อกำหนดทางเทคนิค (Compliance)',
+        '3. จัดทำเอกสารชี้แจง/เสนอเทียบเท่า',
+        '4. ส่งมอบเอกสารและยืนยันผล'
+      ],
+      'Factory Coord': [
+        '1. เปิดคำร้องและส่งเอกสารให้โรงงาน',
+        '2. ติดตามยืนยันคิวผลิต / Lead Time',
+        '3. ตรวจรับเอกสาร Drawing / Test Report',
+        '4. แจ้งผลกลับทีมขาย / ปิดงาน'
+      ]
+    };
+
+    let registeredEmployees = loadStoredEmployees();
+    let currentEditor = null; // null = View-Only Mode
+    let selectedPicFilter = null;
+    let activeView = 'overview';
+    let activeDrawerTaskId = null;
+    let workloadChartInstance = null;
+    let simulatedSyncCounter = 1;
+
+    // OneDrive Direct File Sync State
+    let oneDriveFileHandle = null;
+    let oneDriveFileName = '';
+    let lastOneDriveSyncTime = '';
+
+    // Production Default: เริ่มต้นเป็นรายการงานว่าง (ดึงข้อมูลจริงจากไฟล์ team_database.json บน OneDrive)
+    let tasks = [];
+
+    function loadStoredEmployees() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_EDITORS);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load stored employees:', err);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY_EDITORS, JSON.stringify(registeredEmployees));
+        if (Array.isArray(tasks)) {
+          localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify(tasks));
+        }
+      } catch (err) {
+        console.error('Failed to save local cache:', err);
+      }
+    }
+
+    function buildDatabasePayload() {
+      const bkk = getThailandNow();
+      return {
+        version: '2.0',
+        storage: 'OneDrive Direct File Sync',
+        updatedAt: bkk.toISOString(),
+        updatedBy: currentEditor ? `${currentEditor.empId} (${currentEditor.name})` : 'System',
+        employees: registeredEmployees,
+        tasks: tasks
+      };
+    }
+
+    async function persistDatabase(showSyncToast = false) {
+      saveLocalCache();
+
+      if (oneDriveFileHandle && canEdit()) {
+        try {
+          const writable = await oneDriveFileHandle.createWritable();
+          await writable.write(JSON.stringify(buildDatabasePayload(), null, 2));
+          await writable.close();
+
+          const bkk = getThailandNow();
+          const hh = String(bkk.getHours()).padStart(2, '0');
+          const mm = String(bkk.getMinutes()).padStart(2, '0');
+          const ss = String(bkk.getSeconds()).padStart(2, '0');
+          lastOneDriveSyncTime = `บันทึกล่าสุดลง OneDrive เวลา ${hh}:${mm}:${ss} น.`;
+          updateOneDriveStatusUI();
+          if (showSyncToast) {
+            showToast(`บันทึกข้อมูลลงไฟล์ ${oneDriveFileName} บน OneDrive เรียบร้อยแล้ว`);
+          }
+        } catch (err) {
+          console.error('OneDrive auto-save error:', err);
+          showToast('บันทึกในเครื่องแล้ว แต่ไม่สามารถเขียนทับไฟล์ OneDrive ได้ กรุณาเชื่อมต่อไฟล์ใหม่อีกครั้ง');
+        }
+      }
+    }
+
+    function updateOneDriveStatusUI() {
+      const headerLabel = document.getElementById('header-onedrive-label');
+      const headerDot = document.getElementById('header-onedrive-dot');
+      const statusPill = document.getElementById('onedrive-status-pill');
+      const fileInfo = document.getElementById('onedrive-file-info');
+      const lastSyncEl = document.getElementById('onedrive-last-sync');
+      const regStatusText = document.getElementById('reg-onedrive-status-text');
+      const authBadge = document.getElementById('auth-onedrive-badge');
+
+      const isConnected = Boolean(oneDriveFileHandle || oneDriveFileName);
+
+      if (isConnected) {
+        if (headerLabel) headerLabel.textContent = oneDriveFileHandle ? `OneDrive: ${oneDriveFileName}` : `โหลดไฟล์: ${oneDriveFileName}`;
+        if (headerDot) headerDot.className = `w-2 h-2 rounded-full ${oneDriveFileHandle ? 'bg-emerald-500 animate-pulse' : 'bg-sky-500'}`;
+        if (statusPill) {
+          statusPill.className = 'text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          statusPill.textContent = oneDriveFileHandle ? 'เชื่อมต่อ OneDrive (Auto-Save)' : 'นำเข้าข้อมูลแล้ว (โหมดสำรอง)';
+        }
+        if (fileInfo) {
+          fileInfo.innerHTML = `ไฟล์ที่ใช้งานอยู่: <strong class="font-mono text-sky-900">${escapeHtml(oneDriveFileName)}</strong>`;
+        }
+        if (lastSyncEl && lastOneDriveSyncTime) {
+          lastSyncEl.textContent = lastOneDriveSyncTime;
+          lastSyncEl.classList.remove('hidden');
+        }
+        if (regStatusText) {
+          regStatusText.textContent = oneDriveFileHandle
+            ? `เชื่อมต่อไฟล์ ${oneDriveFileName} แล้ว (บันทึกอัตโนมัติ)`
+            : `ใช้งานข้อมูลจากไฟล์ ${oneDriveFileName}`;
+        }
+        if (authBadge) {
+          authBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-semibold';
+          authBadge.textContent = `OneDrive: ${oneDriveFileName}`;
+        }
+      } else {
+        if (headerLabel) headerLabel.textContent = 'เชื่อมต่อ OneDrive';
+        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (statusPill) {
+          statusPill.className = 'text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          statusPill.textContent = 'ยังไม่เชื่อมต่อ (Local)';
+        }
+        if (fileInfo) {
+          fileInfo.innerHTML = 'ยังไม่ได้เลือกไฟล์ <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">team_database.json</code> จากโฟลเดอร์ OneDrive';
+        }
+        if (lastSyncEl) lastSyncEl.classList.add('hidden');
+        if (regStatusText) regStatusText.textContent = 'ยังไม่ได้เชื่อมไฟล์ฐานข้อมูล OneDrive';
+        if (authBadge) {
+          authBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200';
+          authBadge.textContent = 'Local Storage';
+        }
+      }
+    }
+
+    function openOneDriveModal() {
+      updateOneDriveStatusUI();
+      const createBtn = document.getElementById('btn-create-onedrive');
+      if (createBtn) {
+        if (canEdit()) {
+          createBtn.disabled = false;
+          createBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          createBtn.classList.add('cursor-pointer');
+        } else {
+          createBtn.disabled = true;
+          createBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          createBtn.classList.remove('cursor-pointer');
+        }
+      }
+      document.getElementById('onedrive-modal').classList.remove('hidden');
+    }
+
+    function closeOneDriveModal() {
+      document.getElementById('onedrive-modal').classList.add('hidden');
+    }
+
+    function applyLoadedDatabase(data, sourceFileName) {
+      if (!data || typeof data !== 'object') {
+        showToast('รูปแบบไฟล์ฐานข้อมูลไม่ถูกต้อง กรุณาเลือกไฟล์ team_database.json');
+        return;
+      }
+      if (data.employees && typeof data.employees === 'object' && Object.keys(data.employees).length > 0) {
+        registeredEmployees = data.employees;
+      }
+      if (Array.isArray(data.tasks)) {
+        tasks = data.tasks;
+      }
+      oneDriveFileName = sourceFileName || 'team_database.json';
+
+      const bkk = getThailandNow();
+      const hh = String(bkk.getHours()).padStart(2, '0');
+      const mm = String(bkk.getMinutes()).padStart(2, '0');
+      const ss = String(bkk.getSeconds()).padStart(2, '0');
+      lastOneDriveSyncTime = `โหลดข้อมูลล่าสุดจาก OneDrive เวลา ${hh}:${mm}:${ss} น.`;
+
+      saveLocalCache();
+      refreshPicDropdowns();
+      updateOneDriveStatusUI();
+      renderRegisteredEmployeesList();
+      renderAuthModalList();
+      renderAll();
+    }
+
+    async function connectOneDriveFile() {
+      if (window.showOpenFilePicker) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{ description: 'OneDrive Team Database (JSON)', accept: { 'application/json': ['.json'] } }],
+            multiple: false
+          });
+          const file = await handle.getFile();
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          oneDriveFileHandle = handle;
+          applyLoadedDatabase(parsed, file.name);
+          showToast(`เชื่อมต่อและโหลดข้อมูลจาก ${file.name} บน OneDrive เรียบร้อยแล้ว`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          console.warn('File System Access API unavailable, using fallback input:', err);
+        }
+      }
+      const input = document.getElementById('fallback-onedrive-input');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    async function createOneDriveFile() {
+      if (!canEdit()) {
+        showToast('กรุณายืนยันรหัสพนักงานที่มีสิทธิ์แก้ไขก่อนสร้างไฟล์ฐานข้อมูลใหม่');
+        return;
+      }
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: 'team_database.json',
+            types: [{ description: 'OneDrive Team Database (JSON)', accept: { 'application/json': ['.json'] } }]
+          });
+          oneDriveFileHandle = handle;
+          oneDriveFileName = handle.name || 'team_database.json';
+          await persistDatabase(true);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          console.warn('SaveFilePicker unavailable, using fallback download:', err);
+        }
+      }
+      exportOneDriveFallback();
+    }
+
+    async function reloadOneDriveFile(notify = false) {
+      if (!oneDriveFileHandle) {
+        if (notify) showToast('ยังไม่ได้เชื่อมต่อไฟล์ OneDrive แบบอัตโนมัติ กรุณากด "เปิดไฟล์จาก OneDrive"');
+        return;
+      }
+      try {
+        const file = await oneDriveFileHandle.getFile();
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        applyLoadedDatabase(parsed, file.name);
+        if (notify) showToast(`อัปเดตข้อมูลล่าสุดจากไฟล์ ${file.name} เรียบร้อยแล้ว`);
+      } catch (err) {
+        console.error('Failed to reload OneDrive file:', err);
+        if (notify) showToast('ไม่สามารถอ่านไฟล์ OneDrive ได้ กรุณากดเลือกไฟล์ใหม่อีกครั้ง');
+      }
+    }
+
+    function handleFallbackFileImport(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          oneDriveFileHandle = null;
+          applyLoadedDatabase(parsed, file.name);
+          showToast(`นำเข้าข้อมูลจากไฟล์ ${file.name} เรียบร้อยแล้ว`);
+        } catch (err) {
+          console.error('JSON parse error:', err);
+          showToast('ไม่สามารถอ่านไฟล์ได้ กรุณาตรวจสอบว่าเป็นไฟล์ team_database.json ที่ถูกต้อง');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportOneDriveFallback() {
+      const payload = JSON.stringify(buildDatabasePayload(), null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = oneDriveFileName || 'team_database.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ team_database.json แล้ว! สามารถนำไปวางในโฟลเดอร์ OneDrive ของทีมได้เลย');
+    }
+
+    // ==================== 3. RBAC PERMISSION HELPERS ====================
+    function canEdit() {
+      return Boolean(currentEditor && currentEditor.canEdit);
+    }
+
+    function getTeamMembers() {
+      return Object.entries(registeredEmployees).map(([empId, info], idx) => ({
+        empId,
+        name: info.name,
+        role: info.role || 'Team Member',
+        canEdit: Boolean(info.canEdit),
+        avatarColor: AVATAR_PALETTE[idx % AVATAR_PALETTE.length]
+      }));
+    }
+
+    function refreshPicDropdowns() {
+      const select = document.getElementById('new-job-pic');
+      if (!select) return;
+      const currentVal = select.value;
+      const members = getTeamMembers();
+      select.innerHTML = members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.empId)})</option>`).join('');
+      if (currentVal && members.some(m => m.name === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function updatePermissionsUI() {
+      const isEditor = canEdit();
+      const badge = document.getElementById('auth-mode-badge');
+      const btnOpenAuth = document.getElementById('btn-open-auth');
+      const btnLogout = document.getElementById('btn-logout-auth');
+      const authBar = document.getElementById('auth-status-bar');
+
+      document.querySelectorAll('.editor-only').forEach(el => {
+        if (isEditor) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      if (isEditor) {
+        authBar.className = 'flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200';
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800';
+        badge.innerHTML = `<i class="fa-solid fa-unlock text-emerald-600"></i><span>${escapeHtml(currentEditor.name)} (${escapeHtml(currentEditor.empId)})</span>`;
+        btnOpenAuth.classList.add('hidden');
+        btnLogout.classList.remove('hidden');
+      } else {
+        authBar.className = 'flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200';
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600';
+        badge.innerHTML = `<i class="fa-solid fa-lock text-slate-500"></i><span>โหมดอ่านอย่างเดียว (View-Only)</span>`;
+        btnOpenAuth.classList.remove('hidden');
+        btnLogout.classList.add('hidden');
+      }
+
+      if (activeDrawerTaskId) {
+        renderDrawer(activeDrawerTaskId);
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById('auth-emp-input').value = '';
+      document.getElementById('auth-error-msg').classList.add('hidden');
+      renderAuthModalList();
+      document.getElementById('auth-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('auth-emp-input').focus(), 100);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function renderAuthModalList() {
+      const listEl = document.getElementById('auth-registered-list');
+      if (!listEl) return;
+      updateOneDriveStatusUI();
+      listEl.innerHTML = '';
+      const editorsOnly = Object.entries(registeredEmployees).filter(([, info]) => Boolean(info.canEdit));
+      editorsOnly.forEach(([empId, info]) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong class="font-mono text-indigo-700">${escapeHtml(empId)}</strong> — ${escapeHtml(info.name)} <span class="text-slate-400">(${escapeHtml(info.role || 'Editor')})</span>`;
+        listEl.appendChild(li);
+      });
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const inputId = document.getElementById('auth-emp-input').value.trim().toUpperCase();
+      const errEl = document.getElementById('auth-error-msg');
+      const emp = registeredEmployees[inputId];
+
+      if (!emp) {
+        errEl.textContent = `ไม่พบรหัสพนักงาน "${inputId}" ในระบบ กรุณาติดต่อ Group Leader`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!emp.canEdit) {
+        errEl.textContent = `พบรหัส ${inputId} (${emp.name}) ในรายชื่อทีม แต่ยังไม่ได้รับการติ๊กยืนยันสิทธิ์แก้ไข (ใช้งานได้เฉพาะโหมดดูหน้า Monitor)`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentEditor = { empId: inputId, ...emp };
+      closeAuthModal();
+      updatePermissionsUI();
+      showToast(`ปลดล็อกสิทธิ์แก้ไขสำเร็จ: ยินดีต้อนรับ ${emp.name} (${inputId})`);
+    }
+
+    function logoutEditor() {
+      currentEditor = null;
+      updatePermissionsUI();
+      showToast('ล็อกสิทธิ์เรียบร้อยแล้ว กลับสู่โหมดอ่านอย่างเดียว (View-Only)');
+    }
+
+    // ==================== 4. REGISTER TEAM MEMBER MODAL ====================
+    function openRegisterEmpModal() {
+      if (!canEdit()) return;
+      document.getElementById('reg-emp-fullname').value = '';
+      document.getElementById('reg-emp-id').value = '';
+      document.getElementById('reg-emp-can-edit').checked = false;
+      updateOneDriveStatusUI();
+      renderRegisteredEmployeesList();
+      document.getElementById('register-emp-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('reg-emp-fullname').focus(), 100);
+    }
+
+    function closeRegisterEmpModal() {
+      document.getElementById('register-emp-modal').classList.add('hidden');
+    }
+
+    function renderRegisteredEmployeesList() {
+      const container = document.getElementById('registered-emp-list');
+      const countEl = document.getElementById('reg-emp-count');
+      if (!container) return;
+
+      const entries = Object.entries(registeredEmployees);
+      if (countEl) countEl.textContent = entries.length;
+
+      container.innerHTML = entries.map(([empId, info]) => {
+        const isSelf = currentEditor && currentEditor.empId === empId;
+        const checkedAttr = info.canEdit ? 'checked' : '';
+        const disabledAttr = isSelf ? 'disabled' : '';
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
+            <label class="flex items-center gap-2.5 flex-1 min-w-0 ${isSelf ? 'opacity-75' : 'cursor-pointer'}">
+              <input type="checkbox" ${checkedAttr} ${disabledAttr} onchange="toggleEmployeeEditPermission('${escapeHtml(empId)}', this.checked)" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0" />
+              <div class="truncate">
+                <span class="font-mono font-bold text-indigo-700">${escapeHtml(empId)}</span>
+                <span class="font-semibold text-slate-800 ml-1">${escapeHtml(info.name)}</span>
+                ${info.canEdit
+                  ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold">มีสิทธิ์แก้ไข</span>'
+                  : '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500">สมาชิกทีม (ดูเท่านั้น)</span>'
+                }
+              </div>
+            </label>
+            ${isSelf
+              ? '<span class="text-[10px] text-slate-400 shrink-0">กำลังใช้งาน</span>'
+              : `<button type="button" onclick="removeRegisteredEmployee('${escapeHtml(empId)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0" title="ลบออกจากทีม"><i class="fa-regular fa-trash-can"></i></button>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function toggleEmployeeEditPermission(empId, isChecked) {
+      if (!canEdit()) return;
+      if (currentEditor && currentEditor.empId === empId) return;
+      if (!registeredEmployees[empId]) return;
+
+      registeredEmployees[empId].canEdit = Boolean(isChecked);
+      registeredEmployees[empId].role = isChecked ? 'Authorized Editor' : 'Team Member';
+      await persistDatabase(false);
+      renderRegisteredEmployeesList();
+      renderAuthModalList();
+
+      showToast(isChecked
+        ? `ยืนยันสิทธิ์แก้ไขให้ ${registeredEmployees[empId].name} (${empId}) เรียบร้อยแล้ว`
+        : `ยกเลิกสิทธิ์แก้ไขของ ${registeredEmployees[empId].name} (${empId}) แล้ว (คงชื่อไว้ในทีม)`
+      );
+    }
+
+    async function handleRegisterEmployee(e) {
+      e.preventDefault();
+      if (!canEdit()) return;
+
+      const fullName = document.getElementById('reg-emp-fullname').value.trim();
+      const empId = document.getElementById('reg-emp-id').value.trim().toUpperCase();
+      const grantEdit = document.getElementById('reg-emp-can-edit').checked;
+      if (!fullName || !empId) return;
+
+      const roleLabel = grantEdit ? 'Authorized Editor' : 'Team Member';
+      registeredEmployees[empId] = { name: fullName, role: roleLabel, canEdit: grantEdit };
+      await persistDatabase(false);
+      refreshPicDropdowns();
+      renderRegisteredEmployeesList();
+      renderAuthModalList();
+      renderAll();
+
+      document.getElementById('reg-emp-fullname').value = '';
+      document.getElementById('reg-emp-id').value = '';
+      document.getElementById('reg-emp-can-edit').checked = false;
+
+      const syncLabel = oneDriveFileHandle ? ' และบันทึกทับลง OneDrive แล้ว' : '';
+      showToast(grantEdit
+        ? `เพิ่ม ${fullName} (${empId}) พร้อมยืนยันสิทธิ์แก้ไขสำเร็จ${syncLabel}`
+        : `เพิ่มชื่อ ${fullName} (${empId}) เข้าสู่ทีมเรียบร้อย (ยังไม่ได้ให้สิทธิ์แก้ไข)${syncLabel}`
+      );
+    }
+
+    async function removeRegisteredEmployee(empId) {
+      if (!canEdit()) return;
+      if (currentEditor && currentEditor.empId === empId) return;
+      delete registeredEmployees[empId];
+      await persistDatabase(false);
+      refreshPicDropdowns();
+      renderRegisteredEmployeesList();
+      renderAuthModalList();
+      renderAll();
+      showToast(`ลบพนักงานรหัส ${empId} ออกจากรายชื่อทีมเรียบร้อยแล้ว`);
+    }
+
+    // ==================== 5. VIEW SWITCHING & FILTERING ====================
+    function switchView(view) {
+      activeView = view;
+      const ov = document.getElementById('view-overview');
+      const tl = document.getElementById('view-timeline');
+      const btnOv = document.getElementById('tab-btn-overview');
+      const btnTl = document.getElementById('tab-btn-timeline');
+
+      if (view === 'overview') {
+        ov.classList.remove('hidden');
+        tl.classList.add('hidden');
+        btnOv.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer';
+        btnTl.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      } else {
+        ov.classList.add('hidden');
+        tl.classList.remove('hidden');
+        btnTl.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer';
+        btnOv.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        renderTimeline();
+      }
+    }
+
+    function selectTeamMember(picName) {
+      selectedPicFilter = (selectedPicFilter === picName) ? null : picName;
+      const banner = document.getElementById('selected-pic-banner');
+      const nameEl = document.getElementById('selected-pic-name');
+      const resetBtn = document.getElementById('btn-reset-chart');
+      const subtitle = document.getElementById('chart-subtitle');
+
+      if (selectedPicFilter) {
+        banner.classList.remove('hidden');
+        nameEl.textContent = selectedPicFilter;
+        resetBtn.classList.remove('hidden');
+        subtitle.textContent = `กำลังแสดงสัดส่วนงานเฉพาะ: ${selectedPicFilter}`;
+      } else {
+        banner.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+        subtitle.textContent = 'แสดงภาพรวมสมาชิกทุกคน (คลิกชื่อด้านขวาเพื่อดูเฉพาะบุคคล)';
+      }
+
+      renderAll();
+    }
+
+    function getFilteredTasks() {
+      const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+      const status = document.getElementById('filter-status')?.value || 'ALL';
+      const type = document.getElementById('filter-type')?.value || 'ALL';
+
+      return tasks.filter(t => {
+        if (selectedPicFilter && t.pic !== selectedPicFilter) return false;
+        if (status !== 'ALL' && t.status !== status) return false;
+        if (type !== 'ALL' && t.type !== type) return false;
+        if (search) {
+          const hay = `${t.id} ${t.title} ${t.pic} ${t.type}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    // ==================== 6. MASTER RENDER FUNCTIONS ====================
+    function renderAll() {
+      renderKPIs();
+      renderTeamCapacity();
+      renderWorkloadChart();
+      renderTaskTable();
+      if (activeView === 'timeline') renderTimeline();
+      if (activeDrawerTaskId) renderDrawer(activeDrawerTaskId);
+    }
+
+    function renderKPIs() {
+      const scopeTasks = selectedPicFilter ? tasks.filter(t => t.pic === selectedPicFilter) : tasks;
+      const total = scopeTasks.length;
+      const waiting = scopeTasks.filter(t => t.status === 'WAITING').length;
+      const pendingClose = scopeTasks.filter(t => t.status === 'PENDING_CLOSE').length;
+      const urgent = scopeTasks.filter(t => t.status === 'IN_PROGRESS' && getDaysDiffFromToday(t.dueDate) <= 2).length;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-urgent').textContent = urgent;
+      document.getElementById('kpi-waiting').textContent = waiting;
+      document.getElementById('kpi-pending-close').textContent = pendingClose;
+
+      // Global EOD badge count
+      const allPendingClose = tasks.filter(t => t.status === 'PENDING_CLOSE').length;
+      document.getElementById('eod-badge-count').textContent = allPendingClose;
+    }
+
+    function renderTeamCapacity() {
+      const grid = document.getElementById('team-capacity-grid');
+      if (!grid) return;
+
+      const members = getTeamMembers();
+      grid.innerHTML = members.map(m => {
+        const picTasks = tasks.filter(t => t.pic === m.name);
+        const inProg = picTasks.filter(t => t.status === 'IN_PROGRESS').length;
+        const waiting = picTasks.filter(t => t.status === 'WAITING').length;
+        const done = picTasks.filter(t => t.status === 'PENDING_CLOSE').length;
+        const isSelected = selectedPicFilter === m.name;
+
+        let loadBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">ปกติ</span>';
+        if (inProg >= 3) loadBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">งานแน่น (High Load)</span>';
+        else if (inProg === 2) loadBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">ปานกลาง</span>';
+
+        const initials = m.name.slice(0, 2);
+
+        return `
+          <div onclick="selectTeamMember('${escapeHtml(m.name)}')" class="p-3.5 rounded-xl border transition cursor-pointer ${isSelected ? 'border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-200' : 'border-slate-200 bg-slate-50/50 hover:border-indigo-300 hover:bg-white'}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl ${m.avatarColor} font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>
+                <div class="truncate">
+                  <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(m.name)}</div>
+                  <div class="text-[10px] text-slate-500">${escapeHtml(m.empId)} • ${escapeHtml(m.role)}</div>
+                </div>
+              </div>
+              ${loadBadge}
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 mt-3 text-center">
+              <div class="bg-white rounded-lg py-1 border border-slate-100">
+                <div class="text-xs font-bold text-indigo-600">${inProg}</div>
+                <div class="text-[10px] text-slate-400">กำลังทำ</div>
+              </div>
+              <div class="bg-white rounded-lg py-1 border border-slate-100">
+                <div class="text-xs font-bold text-amber-600">${waiting}</div>
+                <div class="text-[10px] text-slate-400">Waiting</div>
+              </div>
+              <div class="bg-white rounded-lg py-1 border border-slate-100">
+                <div class="text-xs font-bold text-emerald-600">${done}</div>
+                <div class="text-[10px] text-slate-400">รอปิด</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWorkloadChart() {
+      const ctx = document.getElementById('workloadChart');
+      if (!ctx) return;
+
+      const allMembers = getTeamMembers();
+      const targetMembers = selectedPicFilter
+        ? allMembers.filter(m => m.name === selectedPicFilter)
+        : allMembers;
+
+      const labels = targetMembers.map(m => m.name);
+      const dataProgress = targetMembers.map(m => tasks.filter(t => t.pic === m.name && t.status === 'IN_PROGRESS').length);
+      const dataWaiting = targetMembers.map(m => tasks.filter(t => t.pic === m.name && t.status === 'WAITING').length);
+      const dataDone = targetMembers.map(m => tasks.filter(t => t.pic === m.name && t.status === 'PENDING_CLOSE').length);
+
+      if (workloadChartInstance) {
+        workloadChartInstance.destroy();
+      }
+
+      workloadChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'กำลังดำเนินการ', data: dataProgress, backgroundColor: '#4f46e5', borderRadius: 6, maxBarThickness: 44 },
+            { label: 'Waiting โรงงาน', data: dataWaiting, backgroundColor: '#f59e0b', borderRadius: 6, maxBarThickness: 44 },
+            { label: 'เสร็จแล้ว (รอปิด SEAT)', data: dataDone, backgroundColor: '#10b981', borderRadius: 6, maxBarThickness: 44 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter, Noto Sans Thai', size: 11 } } }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Inter, Noto Sans Thai', size: 11 } } },
+            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+          }
+        }
+      });
+    }
+
+    function renderTaskTable() {
+      const tbody = document.getElementById('task-table-body');
+      if (!tbody) return;
+
+      const filtered = getFilteredTasks();
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-slate-400 text-xs">
+              <i class="fa-regular fa-folder-open text-2xl mb-2 block text-slate-300"></i>
+              ไม่พบรายการงานตามเงื่อนไขที่เลือก
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(task => {
+        const doneCount = task.checkpoints.filter(c => c.done).length;
+        const totalCp = task.checkpoints.length || 1;
+        const pct = Math.round((doneCount / totalCp) * 100);
+        const daysLeft = getDaysDiffFromToday(task.dueDate);
+
+        let statusBadge = '';
+        if (task.status === 'IN_PROGRESS') {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200"><i class="fa-solid fa-spinner text-[10px]"></i>กำลังทำ</span>';
+        } else if (task.status === 'WAITING') {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-solid fa-pause text-[10px]"></i>Waiting โรงงาน</span>';
+        } else {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-check text-[10px]"></i>เสร็จ (รอปิด)</span>';
+        }
+
+        let dueBadge = '';
+        if (task.status === 'PENDING_CLOSE') {
+          dueBadge = `<span class="text-[11px] text-emerald-600 font-semibold">หยุดเวลาแล้ว</span>`;
+        } else if (task.status === 'WAITING') {
+          dueBadge = `<span class="text-[11px] text-amber-600 font-semibold">พัก SLA</span>`;
+        } else if (daysLeft < 0) {
+          dueBadge = `<span class="text-[11px] text-rose-600 font-bold">เกินกำหนด ${Math.abs(daysLeft)} วัน</span>`;
+        } else if (daysLeft === 0) {
+          dueBadge = `<span class="text-[11px] text-rose-600 font-bold">ส่งวันนี้!</span>`;
+        } else if (daysLeft <= 2) {
+          dueBadge = `<span class="text-[11px] text-amber-600 font-semibold">เหลือ ${daysLeft} วัน</span>`;
+        } else {
+          dueBadge = `<span class="text-[11px] text-slate-500">เหลือ ${daysLeft} วัน</span>`;
+        }
+
+        return `
+          <tr onclick="openDrawer('${escapeHtml(task.id)}')" class="hover:bg-indigo-50/40 transition cursor-pointer">
+            <td class="py-3.5 px-4 align-middle whitespace-nowrap">
+              <div class="font-mono text-xs font-bold text-indigo-700">${escapeHtml(task.id)}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(task.type)}</div>
+            </td>
+            <td class="py-3.5 px-4 align-middle max-w-xs">
+              <div class="font-semibold text-slate-900 text-xs sm:text-sm line-clamp-1">${escapeHtml(task.title)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">เริ่ม: ${formatDateThai(task.startDate)}</div>
+            </td>
+            <td class="py-3.5 px-4 align-middle whitespace-nowrap">
+              <span class="text-xs font-medium text-slate-700">${escapeHtml(task.pic)}</span>
+            </td>
+            <td class="py-3.5 px-4 align-middle min-w-[140px]">
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="text-slate-500">${doneCount}/${totalCp} ขั้นตอน</span>
+                <span class="font-bold text-slate-700">${pct}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${pct === 100 ? 'bg-emerald-500' : 'bg-indigo-600'} rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 align-middle whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3.5 px-4 align-middle whitespace-nowrap">
+              <div class="text-xs font-semibold text-slate-800">${formatDateThai(task.dueDate)}</div>
+              <div>${dueBadge}</div>
+            </td>
+            <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+                <i class="fa-regular fa-envelope text-slate-400"></i> ${task.emailLogs.length}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById('timeline-container');
+      if (!container) return;
+
+      const filtered = getFilteredTasks();
+      const totalDays = 16;
+      const startOffset = -5; // Today - 5 days to Today + 10 days
+      const days = [];
+      for (let i = 0; i < totalDays; i++) {
+        const offset = startOffset + i;
+        const d = getThailandNow();
+        d.setDate(d.getDate() + offset);
+        days.push({
+          iso: toDateISO(d),
+          label: `${d.getDate()}/${d.getMonth() + 1}`,
+          isToday: offset === 0
+        });
+      }
+
+      const todayIndex = days.findIndex(d => d.isToday);
+      const todayPct = ((todayIndex + 0.5) / totalDays) * 100;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">ไม่มีรายการงานสำหรับแสดงไทม์ไลน์</div>`;
+        return;
+      }
+
+      let html = `<div class="min-w-[820px]">`;
+      // Header row
+      html += `
+        <div class="grid grid-cols-12 border-b border-slate-200 pb-2 mb-3 text-[11px] font-semibold text-slate-500">
+          <div class="col-span-3 pr-3">งาน / PIC</div>
+          <div class="col-span-9 grid" style="grid-template-columns: repeat(${totalDays}, minmax(0, 1fr));">
+            ${days.map(d => `
+              <div class="text-center ${d.isToday ? 'text-rose-600 font-bold bg-rose-50 rounded-md py-0.5' : ''}">
+                ${d.label}
+                ${d.isToday ? '<div class="text-[9px] leading-none">Today</div>' : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // Rows
+      html += `<div class="relative space-y-2.5">`;
+      filtered.forEach(task => {
+        const startDiff = getDaysDiffFromToday(task.startDate) - startOffset;
+        const endDiff = getDaysDiffFromToday(task.dueDate) - startOffset;
+        const clampedStart = Math.max(0, Math.min(totalDays - 1, startDiff));
+        const clampedEnd = Math.max(clampedStart, Math.min(totalDays - 1, endDiff));
+
+        const leftPct = (clampedStart / totalDays) * 100;
+        const widthPct = Math.max(6, ((clampedEnd - clampedStart + 1) / totalDays) * 100);
+
+        const daysLeft = getDaysDiffFromToday(task.dueDate);
+        let barColor = 'bg-indigo-500';
+        if (task.status === 'PENDING_CLOSE') barColor = 'bg-emerald-500';
+        else if (task.status === 'WAITING') barColor = 'bg-amber-400';
+        else if (daysLeft < 0) barColor = 'bg-rose-500';
+
+        html += `
+          <div onclick="openDrawer('${escapeHtml(task.id)}')" class="grid grid-cols-12 items-center hover:bg-slate-50 py-1.5 rounded-xl cursor-pointer transition">
+            <div class="col-span-3 pr-3 truncate">
+              <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(task.id)} • ${escapeHtml(task.pic)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(task.title)}</div>
+            </div>
+            <div class="col-span-9 relative h-8 bg-slate-100/70 rounded-lg overflow-hidden">
+              <!-- Today red vertical line -->
+              <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-rose-500 z-10 pointer-events-none" style="left: ${todayPct}%"></div>
+              <!-- Task Bar -->
+              <div class="absolute top-1 bottom-1 ${barColor} rounded-md shadow-xs px-2 flex items-center text-[10px] font-semibold text-white truncate" style="left: ${leftPct}%; width: ${widthPct}%;">
+                Due ${formatDateThai(task.dueDate)}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div></div>`;
+
+      container.innerHTML = html;
+    }
+
+    // ==================== 7. DRAWER INTERACTIONS ====================
+    function openDrawer(taskId) {
+      activeDrawerTaskId = taskId;
+      renderDrawer(taskId);
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.getElementById('task-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeDrawer() {
+      activeDrawerTaskId = null;
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+      document.getElementById('task-drawer').classList.add('translate-x-full');
+    }
+
+    function renderDrawer(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      const isEditor = canEdit();
+      document.getElementById('drawer-job-id').textContent = task.id;
+      document.getElementById('drawer-job-type').textContent = task.type;
+      document.getElementById('drawer-title').textContent = task.title;
+      document.getElementById('drawer-pic').textContent = task.pic;
+      document.getElementById('drawer-due').textContent = formatDateThai(task.dueDate);
+
+      // View-Only Banner & Form visibility
+      const roBanner = document.getElementById('drawer-readonly-banner');
+      const addLogForm = document.getElementById('drawer-add-log-form');
+      if (isEditor) {
+        roBanner.classList.add('hidden');
+        addLogForm.classList.remove('hidden');
+      } else {
+        roBanner.classList.remove('hidden');
+        addLogForm.classList.add('hidden');
+      }
+
+      // Status Buttons styling
+      const statusMap = {
+        'IN_PROGRESS': { el: document.getElementById('btn-status-progress'), active: 'bg-indigo-600 text-white border-indigo-600' },
+        'WAITING': { el: document.getElementById('btn-status-waiting'), active: 'bg-amber-500 text-white border-amber-500' },
+        'PENDING_CLOSE': { el: document.getElementById('btn-status-done'), active: 'bg-emerald-600 text-white border-emerald-600' }
+      };
+
+      Object.entries(statusMap).forEach(([key, cfg]) => {
+        const isActive = task.status === key;
+        cfg.el.disabled = !isEditor;
+        cfg.el.className = `drawer-edit-btn px-3 py-2.5 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 ${isActive ? cfg.active : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'} ${isEditor ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`;
+      });
+
+      // Checkpoints
+      const doneCount = task.checkpoints.filter(c => c.done).length;
+      const pct = Math.round((doneCount / (task.checkpoints.length || 1)) * 100);
+      document.getElementById('drawer-progress-text').textContent = `${pct}% (${doneCount}/${task.checkpoints.length})`;
+      document.getElementById('drawer-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('drawer-checkpoints-list').innerHTML = task.checkpoints.map((cp, idx) => `
+        <label class="flex items-center gap-3 p-3 rounded-xl border transition ${cp.done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200'} ${isEditor ? 'cursor-pointer hover:border-indigo-300' : 'opacity-80'}">
+          <input type="checkbox" ${cp.done ? 'checked' : ''} ${isEditor ? '' : 'disabled'} onchange="toggleCheckpoint(${idx})" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+          <span class="text-xs font-medium ${cp.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(cp.name)}</span>
+        </label>
+      `).join('');
+
+      // Populate stage select for adding email log
+      const stageSelect = document.getElementById('log-stage-select');
+      stageSelect.innerHTML = task.checkpoints.map(cp => `<option value="${escapeHtml(cp.name)}">${escapeHtml(cp.name)}</option>`).join('');
+
+      // Email Logs
+      const logsEl = document.getElementById('drawer-email-logs');
+      if (task.emailLogs.length === 0) {
+        logsEl.innerHTML = `<div class="text-xs text-slate-400 bg-slate-50 p-4 rounded-xl border border-dashed border-slate-200 text-center">ยังไม่มีประวัติหลักฐานอีเมลสำหรับงานนี้</div>`;
+      } else {
+        logsEl.innerHTML = task.emailLogs.map(log => `
+          <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">${escapeHtml(log.rev)}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(log.timestamp)}</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-800">${escapeHtml(log.subject)}</div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
+              <span class="truncate max-w-[65%]"><i class="fa-solid fa-flag-checkered mr-1 text-slate-400"></i>${escapeHtml(log.stage)}</span>
+              <span class="text-sky-600 font-medium">${escapeHtml(log.source)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function changeTaskStatus(newStatus) {
+      if (!canEdit()) return;
+      const task = tasks.find(t => t.id === activeDrawerTaskId);
+      if (!task) return;
+      task.status = newStatus;
+      await persistDatabase(false);
+      renderAll();
+      const labels = {
+        'IN_PROGRESS': 'เปลี่ยนสถานะเป็น กำลังดำเนินการ',
+        'WAITING': 'เปลี่ยนเป็น Waiting โรงงาน (หยุดนับ SLA ชั่วคราว)',
+        'PENDING_CLOSE': 'บันทึกงานเสร็จแล้ว (เพิ่มเข้าคิวเตือนปิดระบบ SEAT 17:00)'
+      };
+      showToast(labels[newStatus]);
+    }
+
+    async function toggleCheckpoint(index) {
+      if (!canEdit()) return;
+      const task = tasks.find(t => t.id === activeDrawerTaskId);
+      if (!task) return;
+      task.checkpoints[index].done = !task.checkpoints[index].done;
+      await persistDatabase(false);
+      renderAll();
+    }
+
+    async function handleAddEmailLog(e) {
+      e.preventDefault();
+      if (!canEdit()) return;
+      const task = tasks.find(t => t.id === activeDrawerTaskId);
+      if (!task) return;
+
+      const stage = document.getElementById('log-stage-select').value;
+      const rev = document.getElementById('log-rev-select').value;
+      const subject = document.getElementById('log-subject-input').value.trim();
+      if (!subject) return;
+
+      const bkk = getThailandNow();
+      const hh = String(bkk.getHours()).padStart(2, '0');
+      const mm = String(bkk.getMinutes()).padStart(2, '0');
+
+      task.emailLogs.push({
+        stage,
+        rev,
+        subject,
+        timestamp: `${formatDateThai(toDateISO(bkk))} ${hh}:${mm}`,
+        source: `Quick Log โดย ${currentEditor.empId}`
+      });
+
+      document.getElementById('log-subject-input').value = '';
+      await persistDatabase(false);
+      renderAll();
+      showToast(`บันทึกหลักฐาน ${rev} ลงใน ${task.id} เรียบร้อยแล้ว`);
+    }
+
+    // ==================== 8. OUTLOOK AUTO-SYNC SIMULATION & MODALS ====================
+    async function simulateOutlookSync() {
+      if (!canEdit()) return;
+      const year = getThailandNow().getFullYear();
+      const id = `JOB-${year}-${String(simulatedSyncCounter++).padStart(3, '0')}`;
+      const todayISO = getRelativeDateStr(0);
+      const bkk = getThailandNow();
+      const hh = String(bkk.getHours()).padStart(2, '0');
+      const mm = String(bkk.getMinutes()).padStart(2, '0');
+      const members = getTeamMembers();
+      const defaultPic = members[members.length - 1]?.name || 'Group Leader (Admin)';
+
+      const sampleNewTask = {
+        id,
+        title: 'งานใหม่จากการซิงค์อีเมล Outlook (กรุณาแก้ไขรายละเอียด)',
+        type: 'Quotation',
+        pic: defaultPic,
+        startDate: todayISO,
+        dueDate: getRelativeDateStr(5),
+        status: 'IN_PROGRESS',
+        waitingNote: '',
+        checkpoints: PROCESS_TEMPLATES['Quotation'].map((name, i) => ({ name, done: i === 0 })),
+        emailLogs: [
+          {
+            stage: '1. รับบรีฟและตรวจสอบสเปกเบื้องต้น',
+            rev: 'Inquiry',
+            subject: `[System Assign] แจ้งมอบหมายงานใหม่ ${id} จากระบบหลัก`,
+            timestamp: `${formatDateThai(todayISO)} ${hh}:${mm}`,
+            source: 'Auto-Parsed from Outlook'
+          }
+        ]
+      };
+      tasks.unshift(sampleNewTask);
+      await persistDatabase(false);
+      renderAll();
+      showToast(`ดึงงานใหม่ ${id} จากอีเมล Outlook เรียบร้อย!`);
+    }
+
+    function openAddTaskModal() {
+      if (!canEdit()) return;
+      refreshPicDropdowns();
+      const year = getThailandNow().getFullYear();
+      document.getElementById('new-job-id').value = `JOB-${year}-${String(simulatedSyncCounter++).padStart(3, '0')}`;
+      document.getElementById('new-job-title').value = '';
+      document.getElementById('new-job-due').value = getRelativeDateStr(4);
+      document.getElementById('add-modal').classList.remove('hidden');
+    }
+
+    function closeAddTaskModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+    }
+
+    async function handleCreateTask(e) {
+      e.preventDefault();
+      if (!canEdit()) return;
+      const id = document.getElementById('new-job-id').value.trim();
+      const type = document.getElementById('new-job-type').value;
+      const title = document.getElementById('new-job-title').value.trim();
+      const pic = document.getElementById('new-job-pic').value;
+      const dueDate = document.getElementById('new-job-due').value;
+
+      const newTask = {
+        id,
+        title,
+        type,
+        pic,
+        startDate: getRelativeDateStr(0),
+        dueDate,
+        status: 'IN_PROGRESS',
+        waitingNote: '',
+        checkpoints: PROCESS_TEMPLATES[type].map(name => ({ name, done: false })),
+        emailLogs: []
+      };
+
+      tasks.unshift(newTask);
+      closeAddTaskModal();
+      await persistDatabase(false);
+      renderAll();
+      showToast(`สร้างงาน ${id} และแตก Process Checkpoints อัตโนมัติแล้ว`);
+    }
+
+    // ==================== 9. EOD SEAT CLOSING MODAL ====================
+    function openEodModal() {
+      const pending = tasks.filter(t => t.status === 'PENDING_CLOSE');
+      const listEl = document.getElementById('eod-list-container');
+      const previewEl = document.getElementById('eod-preview-text');
+      const isEditor = canEdit();
+
+      if (pending.length === 0) {
+        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">ไม่มีงานค้างรอปิดในระบบ SEAT วันนี้</div>`;
+        previewEl.value = `[แจ้งเตือน 17:00 น.] วันนี้ไม่มีรายการงานค้างปิดในระบบ SEAT ครับ`;
+      } else {
+        listEl.innerHTML = pending.map(t => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${escapeHtml(t.id)} — ${escapeHtml(t.pic)}</div>
+              <div class="text-[11px] text-slate-600 truncate">${escapeHtml(t.title)}</div>
+            </div>
+            ${isEditor
+              ? `<button onclick="markLegacyClosed('${escapeHtml(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 shrink-0 cursor-pointer">ปิดใน SEAT แล้ว</button>`
+              : `<span class="text-[10px] text-emerald-700 font-semibold shrink-0">รอปิดใน SEAT</span>`
+            }
+          </div>
+        `).join('');
+
+        const lines = pending.map((t, i) => `${i + 1}. ${t.id} (${t.pic}) — ${t.title}`);
+        previewEl.value = `🔔 [แจ้งเตือน 17:00 น.] สรุปรายการงานที่เสร็จแล้ว รบกวนอัปโหลดปิดงานในระบบ SEAT:\n${lines.join('\n')}`;
+      }
+
+      document.getElementById('eod-modal').classList.remove('hidden');
+    }
+
+    function closeEodModal() {
+      document.getElementById('eod-modal').classList.add('hidden');
+    }
+
+    async function markLegacyClosed(taskId) {
+      if (!canEdit()) return;
+      tasks = tasks.filter(t => t.id !== taskId);
+      await persistDatabase(false);
+      renderAll();
+      openEodModal();
+      showToast(`ปิดงาน ${taskId} ออกจากคิวค้างปิดระบบ SEAT เรียบร้อยแล้ว`);
+    }
+
+    function copyEodSummary() {
+      const textarea = document.getElementById('eod-preview-text');
+      if (!textarea) return;
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอกข้อความแจ้งเตือน 17:00 น. เรียบร้อยแล้ว');
+      } catch (err) {
+        console.error('Copy failed:', err);
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากด Ctrl+C');
+      }
+    }
+
+    // ==================== 10. UTILITIES & INIT ====================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 max-w-sm';
+      toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function init() {
+      updateRealTimeClock();
+      setInterval(updateRealTimeClock, 1000);
+
+      try {
+        const savedTasks = localStorage.getItem(STORAGE_KEY_TASKS);
+        if (savedTasks) {
+          const parsedTasks = JSON.parse(savedTasks);
+          if (Array.isArray(parsedTasks)) {
+            tasks = parsedTasks;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load cached tasks:', err);
+      }
+
+      refreshPicDropdowns();
+      updatePermissionsUI();
+      updateOneDriveStatusUI();
+      renderAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
