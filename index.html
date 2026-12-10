@@ -52,7 +52,7 @@
             </div>
             <div>
               <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Team Task Monitoring & Workload</h1>
-              <p class="text-[11px] text-slate-500">Smart Companion Layer • SEAT W00–W09 Checkpoints & OneDrive Sync</p>
+              <p class="text-[11px] text-slate-500">Smart Companion Layer • SEAT W00–W09 Checkpoints & Real-Time OneDrive Sync</p>
             </div>
           </div>
 
@@ -72,11 +72,22 @@
           <div id="auth-status-bar" class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
             <span id="auth-mode-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
               <i class="fa-solid fa-lock text-slate-500"></i>
-              <span>โหมดอ่านอย่างเดียว (View-Only)</span>
+              <span>ยังไม่ยืนยันตัวตน (ล็อก OneDrive)</span>
             </span>
             <button id="btn-open-auth" onclick="openAuthModal()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
               ยืนยันรหัสพนักงาน
             </button>
+            <button id="btn-logout-auth" onclick="logoutEditor()" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-100 text-rose-700 hover:bg-rose-200 transition cursor-pointer">
+              <i class="fa-solid fa-right-from-bracket mr-1"></i>ล็อกสิทธิ์
+            </button>
+          </div>
+
+          <!-- OneDrive Direct File Sync Button -->
+          <button id="btn-onedrive-sync" onclick="openOneDriveModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition cursor-pointer">
+            <i id="header-onedrive-icon" class="fa-solid fa-lock text-slate-400"></i>
+            <span id="header-onedrive-label">เชื่อมต่อ OneDrive</span>
+            <span id="header-onedrive-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          </button>
             <button id="btn-logout-auth" onclick="logoutEditor()" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-100 text-rose-700 hover:bg-rose-200 transition cursor-pointer">
               <i class="fa-solid fa-right-from-bracket mr-1"></i>ล็อกสิทธิ์
             </button>
@@ -115,6 +126,31 @@
       </div>
     </div>
   </header>
+
+  <!-- ==================== 1-CLICK RECONNECT BANNER (AUTO-REMEMBER ONEDRIVE) ==================== -->
+  <div id="onedrive-reconnect-banner" class="hidden bg-gradient-to-r from-sky-600 to-indigo-600 text-white border-b border-sky-700 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+        <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-cloud-arrow-down"></i>
+        </span>
+        <div>
+          <span class="font-semibold">จำไฟล์ OneDrive ล่าสุดไว้แล้ว:</span>
+          <span id="reconnect-file-name" class="font-mono bg-white/20 px-2 py-0.5 rounded-md ml-1">team_database.json</span>
+          <span class="text-sky-100 ml-1 hidden md:inline">(คลิกปุ่มด้านขวา 1 ครั้งเพื่อเปิด Real-Time Sync โดยไม่ต้องเลือกโฟลเดอร์ใหม่)</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="reconnectSavedOneDriveFile()" class="px-3.5 py-1.5 rounded-xl bg-white text-indigo-700 hover:bg-sky-50 font-bold text-xs shadow-xs transition cursor-pointer inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-bolt text-amber-500"></i>
+          <span>เชื่อมต่อ Real-Time ทันที</span>
+        </button>
+        <button onclick="dismissReconnectBanner()" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer" title="ซ่อนแถบนี้">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -410,8 +446,8 @@
             <i class="fa-solid fa-shield-halved"></i>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-indigo-950">ยืนยันสิทธิ์แก้ไขด้วยรหัสพนักงาน</h3>
-            <p class="text-[11px] text-indigo-700">เฉพาะ Group Leader หรือผู้ที่ได้รับการติ๊กยืนยันสิทธิ์เท่านั้น</p>
+            <h3 class="text-sm sm:text-base font-bold text-indigo-950">ยืนยันรหัสพนักงานเข้าใช้งาน & เชื่อมต่อ OneDrive</h3>
+            <p class="text-[11px] text-indigo-700">สำหรับสมาชิกในทีมทุกคนที่ลงทะเบียนไว้ (รีเฟรชหน้าจอไม่ต้องกรอกใหม่ ปิดเบราว์เซอร์จึงจะล็อก)</p>
           </div>
         </div>
         <button onclick="closeAuthModal()" class="text-indigo-700 hover:text-indigo-950 cursor-pointer">
@@ -422,14 +458,14 @@
       <form onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1.5">กรอกรหัสพนักงาน (Employee ID)</label>
-          <input type="text" id="auth-emp-input" required placeholder="เช่น 04604 หรือ 22013" class="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+          <input type="text" id="auth-emp-input" required placeholder="เช่น 04604, 22013 หรือรหัสสมาชิกในทีม" class="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
           <p id="auth-error-msg" class="hidden text-xs text-rose-600 mt-1.5 font-medium"></p>
         </div>
 
         <div class="bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-100 text-xs text-slate-600 space-y-1">
           <div class="flex items-center justify-between gap-2">
             <div class="font-semibold text-indigo-900">
-              <i class="fa-solid fa-cloud mr-1 text-sky-600"></i>รายชื่อรหัสพนักงานที่มีสิทธิ์แก้ไข:
+              <i class="fa-solid fa-users mr-1 text-sky-600"></i>รายชื่อพนักงานที่ลงทะเบียนในระบบ:
             </div>
             <span id="auth-onedrive-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">Local Storage</span>
           </div>
@@ -530,7 +566,7 @@
               <h4 class="text-xs font-bold text-slate-800">รายชื่อพนักงานในทีมทั้งหมด (<span id="reg-emp-count">0</span>)</h4>
               <p class="text-[10px] text-slate-400">ติ๊กเครื่องหมายถูกด้านหน้าเพื่อยืนยันหรือยกเลิกสิทธิ์การแก้ไขข้อมูล</p>
             </div>
-            <button type="button" onclick="reloadOneDriveFile(true)" class="text-[11px] text-sky-700 hover:text-sky-900 font-semibold cursor-pointer">
+            <button type="button" onclick="reloadOneDriveFile(true, true)" class="text-[11px] text-sky-700 hover:text-sky-900 font-semibold cursor-pointer">
               <i class="fa-solid fa-rotate mr-1"></i>ดึงข้อมูลล่าสุดจาก OneDrive
             </button>
           </div>
@@ -551,8 +587,8 @@
             <i class="fa-solid fa-cloud"></i>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-sky-950">เชื่อมต่อฐานข้อมูล OneDrive บริษัท</h3>
-            <p class="text-[11px] text-sky-800">Direct File Sync — เก็บข้อมูลทั้งหมดในโฟลเดอร์ OneDrive ทีม (ไม่ใช้ Premium License)</p>
+            <h3 class="text-sm sm:text-base font-bold text-sky-950">เชื่อมต่อฐานข้อมูล OneDrive บริษัท (Real-Time)</h3>
+            <p class="text-[11px] text-sky-800">จำไฟล์อัตโนมัติ + ตรวจจับการเปลี่ยนแปลงทุก 5 วินาทีแบบไม่กระตุก</p>
           </div>
         </div>
         <button onclick="closeOneDriveModal()" class="text-sky-700 hover:text-sky-950 cursor-pointer">
@@ -575,58 +611,56 @@
 
         <!-- Primary Actions -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button type="button" onclick="connectOneDriveFile()" class="p-3.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-left transition cursor-pointer flex items-start gap-3">
+          <button type="button" onclick="connectOneDriveFolder()" class="p-3.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-left transition cursor-pointer flex items-start gap-3">
             <div class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0">
-              <i class="fa-regular fa-folder-open"></i>
+              <i class="fa-solid fa-folder-tree"></i>
             </div>
             <div>
-              <div class="text-xs font-bold text-sky-950">เปิดไฟล์จาก OneDrive</div>
-              <div class="text-[11px] text-sky-800 mt-0.5">เลือกไฟล์ <span class="font-mono">team_database.json</span> ที่มีอยู่แล้วในโฟลเดอร์แชร์</div>
+              <div class="text-xs font-bold text-sky-950">เลือกโฟลเดอร์ OneDrive ทีม</div>
+              <div class="text-[11px] text-sky-800 mt-0.5">เลือกโฟลเดอร์ที่เก็บ <span class="font-mono">team_database.json</span> เพื่อซิงค์อัตโนมัติ (แนะนำสำหรับทุกคน)</div>
             </div>
           </button>
 
-          <button type="button" id="btn-create-onedrive" onclick="createOneDriveFile()" class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-left transition cursor-pointer flex items-start gap-3">
-            <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-file-circle-plus"></i>
+          <button type="button" onclick="connectOneDriveFile()" class="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-left transition cursor-pointer flex items-start gap-3">
+            <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+              <i class="fa-regular fa-file-code"></i>
             </div>
             <div>
-              <div class="text-xs font-bold text-emerald-950">สร้างไฟล์ใหม่ลง OneDrive</div>
-              <div class="text-[11px] text-emerald-800 mt-0.5">บันทึกฐานข้อมูลชุดนี้เป็นไฟล์ใหม่ลงในโฟลเดอร์ OneDrive ทีม</div>
+              <div class="text-xs font-bold text-indigo-950">เลือกไฟล์ .json โดยตรง</div>
+              <div class="text-[11px] text-indigo-800 mt-0.5">เลือกไฟล์ <span class="font-mono">team_database.json</span> เดี่ยวๆ จากเครื่อง</div>
             </div>
           </button>
         </div>
 
         <!-- Secondary Actions -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button type="button" id="btn-reload-onedrive" onclick="reloadOneDriveFile(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          <button type="button" id="btn-reload-onedrive" onclick="reloadOneDriveFile(true, true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
             <i class="fa-solid fa-rotate text-sky-600"></i>
-            <span>โหลดข้อมูลล่าสุดจากไฟล์ OneDrive</span>
+            <span>โหลดข้อมูลล่าสุดทันที</span>
           </button>
 
-          <button type="button" onclick="exportOneDriveFallback()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
-            <i class="fa-solid fa-download"></i>
-            <span>ดาวน์โหลดไฟล์ .json สำรอง</span>
-          </button>
-        </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-create-onedrive" onclick="createOneDriveFile()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+              <i class="fa-solid fa-file-circle-plus"></i>
+              <span>สร้างไฟล์ใหม่</span>
+            </button>
 
-        <!-- Auto-Reload Monitor Toggle -->
-        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 cursor-pointer select-none">
-          <div class="text-xs">
-            <div class="font-bold text-emerald-950"><i class="fa-solid fa-arrows-rotate text-emerald-600 mr-1.5"></i>Auto-Reload จอ Monitor อัตโนมัติ (ทุก 1 นาที)</div>
-            <div class="text-[11px] text-emerald-800">ดึงงานใหม่จากไฟล์ OneDrive ขึ้นมาแสดงเองโดยไม่ต้องกดรีเฟรช (เหมาะสำหรับเปิดจอกลางทีม)</div>
+            <button type="button" onclick="exportOneDriveFallback()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+              <i class="fa-solid fa-download"></i>
+              <span>สำรอง .json</span>
+            </button>
           </div>
-          <input type="checkbox" id="toggle-auto-reload" checked onchange="toggleAutoReloadOneDrive(this.checked)" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0" />
-        </label>
+        </div>
 
         <!-- Hidden Fallback File Input -->
         <input type="file" id="fallback-onedrive-input" accept=".json,application/json" class="hidden" onchange="handleFallbackFileImport(event)" />
 
         <!-- Usage Guide -->
         <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-[11px] text-slate-600 space-y-1">
-          <div class="font-bold text-indigo-950"><i class="fa-solid fa-circle-info mr-1 text-indigo-600"></i>วิธีใช้งานร่วมกันภายในทีมบน OneDrive</div>
+          <div class="font-bold text-indigo-950"><i class="fa-solid fa-circle-info mr-1 text-indigo-600"></i>ทิปให้ Chrome/Edge เชื่อมต่ออัตโนมัติ 100% ทุกครั้งที่เปิดเว็บ</div>
           <ul class="list-disc list-inside space-y-0.5">
-            <li><strong>ผู้มีสิทธิ์แก้ไข (Editor):</strong> กด <em>"สร้างไฟล์ใหม่ลง OneDrive"</em> หรือ <em>"เปิดไฟล์จาก OneDrive"</em> 1 ครั้งบน Chrome / Edge หลังจากนั้นทุกการแก้ไขจะบันทึกทับไฟล์ลงโฟลเดอร์ OneDrive อัตโนมัติ</li>
-            <li><strong>สมาชิกทีม (View-Only):</strong> กด <em>"เปิดไฟล์จาก OneDrive"</em> เพื่อดูข้อมูลล่าสุด และกด <em>"โหลดข้อมูลล่าสุด"</em> เพื่ออัปเดตหน้าจอได้ตลอดเวลา</li>
+            <li>ระบบจะ <strong>จำไฟล์เดิมไว้ในเบราว์เซอร์อัตโนมัติ</strong> ครั้งต่อไปที่เปิดหน้าเว็บ จะมีแถบด้านบนให้กด <em>"เชื่อมต่อ Real-Time ทันที"</em> ในคลิกเดียว (ไม่ต้องหาโฟลเดอร์ใหม่)</li>
+            <li>หาก Chrome/Edge ขึ้นป๊อปอัปถามสิทธิ์เข้าถึงไฟล์ ให้เลือก <strong>"Allow on every visit"</strong> (อนุญาตทุกครั้งที่เข้าเว็บ) หน้าจอจะเชื่อมและซิงค์อัตโนมัติทันทีตั้งแต่เปิดหน้าแรกเลยครับ</li>
           </ul>
         </div>
       </div>
@@ -798,10 +832,62 @@
       if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}`;
     }
 
-    // ==================== 2. RBAC, SEAT TEMPLATES & ONEDRIVE DIRECT FILE SYNC ====================
+    // ==================== 2. INDEXEDDB PERSISTENCE FOR ONEDRIVE FILE HANDLE ====================
+    const IDB_NAME = 'TeamMonitorOneDriveDB';
+    const IDB_STORE = 'handles';
+    const IDB_KEY = 'onedrive_file_handle';
+
+    function openHandleDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function saveOneDriveHandleToDB(handle) {
+      try {
+        const db = await openHandleDB();
+        if (!db) return;
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(handle, IDB_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      } catch (err) {
+        console.warn('Could not persist file handle to IndexedDB:', err);
+      }
+    }
+
+    async function loadOneDriveHandleFromDB() {
+      try {
+        const db = await openHandleDB();
+        if (!db) return null;
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = (e) => reject(e.target.error);
+        });
+      } catch (err) {
+        console.warn('Could not load saved file handle from IndexedDB:', err);
+        return null;
+      }
+    }
+
+    // ==================== 3. RBAC, SEAT TEMPLATES & ONEDRIVE REAL-TIME SYNC ====================
     const STORAGE_KEY_EDITORS = 'team_dashboard_employees_v4';
     const STORAGE_KEY_TASKS = 'team_dashboard_tasks_v3';
-
+    const STORAGE_KEY_SYNC_MS = 'team_dashboard_sync_interval_ms';
+    const SESSION_KEY_AUTH_EMP = 'team_dashboard_session_emp_id_v1';
     const AVATAR_PALETTE = [
       'bg-indigo-100 text-indigo-700',
       'bg-emerald-100 text-emerald-700',
@@ -811,7 +897,6 @@
       'bg-violet-100 text-violet-700'
     ];
 
-    // รายชื่อสมาชิกทีมตั้งต้นพร้อมอีเมลบริษัทและสิทธิ์แก้ไข
     const DEFAULT_EMPLOYEES = {
       '04604': { name: 'Narawat Karakuen', email: 'narawat.kar@mitsubishielevator.co.th', role: 'Group Leader', canEdit: true },
       '22013': { name: 'Prin Prinyarux', email: 'prin.pri@mitsubishielevator.co.th', role: 'Authorized Editor', canEdit: true },
@@ -820,7 +905,6 @@
       '26049': { name: 'Hattakorn Bumpentarn', email: 'hattakorn.bum@mitsubishielevator.co.th', role: 'Team Member', canEdit: false }
     };
 
-    // แม่แบบขั้นตอนเช็กงานตามประเภทงาน SEAT (W00 - W09)
     const PROCESS_TEMPLATES = {
       'W00-Clarify Specification': [
         'ส่งสเปกให้กับลูกค้าแล้ว'
@@ -863,13 +947,15 @@
       return [{ name: 'ตรวจสอบและดำเนินการตามรายละเอียดในอีเมล', done: false }];
     }
 
-    // จับคู่อีเมลจาก Power Automate (รองรับกรณีมีหลายอีเมลคั่นด้วย ;) ให้กลายเป็นชื่อจริงของพนักงานในทีม
+    // จับคู่ชื่อ PIC จากอีเมล SEAT (รองรับทั้งอีเมล, ชื่อเต็ม, และรูปแบบ "PRIN PRINYARUX (MR)(Prin)")
     function resolvePicName(rawPic) {
       if (!rawPic) return 'ไม่ระบุผู้รับผิดชอบ';
       const cleaned = String(rawPic).trim();
+      const lowerFull = cleaned.toLowerCase();
       const parts = cleaned.split(/[;,]/).map(s => s.trim().toLowerCase()).filter(Boolean);
       const entries = Object.values(registeredEmployees || {});
 
+      // 1. ตรงกับอีเมลหรือชื่อเต็มเป๊ะ
       for (const part of parts) {
         const matched = entries.find(emp =>
           (emp.email && emp.email.trim().toLowerCase() === part) ||
@@ -878,10 +964,20 @@
         if (matched) return matched.name;
       }
 
-      // กรณีมีรูปแบบ "Name <email@domain.com>"
-      const lowerFull = cleaned.toLowerCase();
-      const partialMatch = entries.find(emp => emp.email && lowerFull.includes(emp.email.trim().toLowerCase()));
-      if (partialMatch) return partialMatch.name;
+      // 2. มีอีเมลหรือชื่อเต็มซ่อนอยู่ในข้อความ เช่น "PRIN PRINYARUX (MR)(Prin)"
+      const containsMatch = entries.find(emp =>
+        (emp.email && lowerFull.includes(emp.email.trim().toLowerCase())) ||
+        (emp.name && lowerFull.includes(emp.name.trim().toLowerCase()))
+      );
+      if (containsMatch) return containsMatch.name;
+
+      // 3. เทียบเฉพาะชื่อจริง (First Name) กรณีในเมลเขียนแค่ชื่อเล่น/ชื่อจริง
+      const firstNameMatch = entries.find(emp => {
+        if (!emp.name) return false;
+        const firstName = emp.name.trim().split(/\s+/)[0].toLowerCase();
+        return firstName.length >= 3 && lowerFull.includes(firstName);
+      });
+      if (firstNameMatch) return firstNameMatch.name;
 
       return cleaned;
     }
@@ -899,19 +995,22 @@
     }
 
     let registeredEmployees = loadStoredEmployees();
-    let currentEditor = null; // null = View-Only Mode
+    let currentEditor = null;
     let selectedPicFilter = null;
     let activeView = 'overview';
     let activeDrawerTaskId = null;
     let workloadChartInstance = null;
     let simulatedSyncCounter = 1;
 
-    // OneDrive Direct File Sync State
+    // OneDrive Direct File Sync & Real-Time Watcher State
     let oneDriveFileHandle = null;
+    let pendingSavedHandle = null;
     let oneDriveFileName = '';
     let lastOneDriveSyncTime = '';
+    let lastLoadedFileSignature = '';
     let autoReloadIntervalId = null;
     let isAutoReloadEnabled = true;
+    let syncIntervalMs = Number(localStorage.getItem(STORAGE_KEY_SYNC_MS)) || 5000;
 
     let tasks = [];
 
@@ -944,8 +1043,8 @@
     function buildDatabasePayload() {
       const bkk = getThailandNow();
       return {
-        version: '2.1',
-        storage: 'OneDrive Direct File Sync',
+        version: '2.2',
+        storage: 'OneDrive Direct File Sync (Real-Time)',
         updatedAt: bkk.toISOString(),
         updatedBy: currentEditor ? `${currentEditor.empId} (${currentEditor.name})` : 'System',
         employees: registeredEmployees,
@@ -953,14 +1052,31 @@
       };
     }
 
+    async function ensureHandlePermission(handle, mode = 'read') {
+      if (!handle) return false;
+      const opts = { mode };
+      if ((await handle.queryPermission(opts)) === 'granted') return true;
+      if ((await handle.requestPermission(opts)) === 'granted') return true;
+      return false;
+    }
+
     async function persistDatabase(showSyncToast = false) {
       saveLocalCache();
 
       if (oneDriveFileHandle && canEdit()) {
         try {
+          const hasWritePerm = await ensureHandlePermission(oneDriveFileHandle, 'readwrite');
+          if (!hasWritePerm) {
+            showToast('กรุณากดอนุญาตสิทธิ์เขียนไฟล์ OneDrive เพื่อบันทึกทับอัตโนมัติ');
+            return;
+          }
           const writable = await oneDriveFileHandle.createWritable();
           await writable.write(JSON.stringify(buildDatabasePayload(), null, 2));
           await writable.close();
+
+          // อัปเดต signature ล่าสุดเพื่อไม่ให้ตัว watcher คิดว่าคนอื่นแก้
+          const updatedFile = await oneDriveFileHandle.getFile();
+          lastLoadedFileSignature = `${updatedFile.lastModified}_${updatedFile.size}`;
 
           const bkk = getThailandNow();
           const hh = String(bkk.getHours()).padStart(2, '0');
@@ -981,20 +1097,33 @@
     function updateOneDriveStatusUI() {
       const headerLabel = document.getElementById('header-onedrive-label');
       const headerDot = document.getElementById('header-onedrive-dot');
+      const headerIcon = document.getElementById('header-onedrive-icon');
       const statusPill = document.getElementById('onedrive-status-pill');
       const fileInfo = document.getElementById('onedrive-file-info');
       const lastSyncEl = document.getElementById('onedrive-last-sync');
       const regStatusText = document.getElementById('reg-onedrive-status-text');
       const authBadge = document.getElementById('auth-onedrive-badge');
 
-      const isConnected = Boolean(oneDriveFileHandle || oneDriveFileName);
+      const authed = isAuthenticated();
+      const isConnected = authed && Boolean(oneDriveFileHandle || oneDriveFileName);
+      const secLabel = `${Math.round(syncIntervalMs / 1000)}s`;
+
+      if (headerIcon) {
+        headerIcon.className = authed ? 'fa-solid fa-cloud text-sky-600' : 'fa-solid fa-lock text-slate-400';
+      }
 
       if (isConnected) {
-        if (headerLabel) headerLabel.textContent = oneDriveFileHandle ? `OneDrive: ${oneDriveFileName}` : `โหลดไฟล์: ${oneDriveFileName}`;
+        if (headerLabel) {
+          headerLabel.textContent = oneDriveFileHandle
+            ? (isAutoReloadEnabled ? `Live Sync (${secLabel}): ${oneDriveFileName}` : `OneDrive: ${oneDriveFileName}`)
+            : `โหลดไฟล์: ${oneDriveFileName}`;
+        }
         if (headerDot) headerDot.className = `w-2 h-2 rounded-full ${oneDriveFileHandle ? 'bg-emerald-500 animate-pulse' : 'bg-sky-500'}`;
         if (statusPill) {
           statusPill.className = 'text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-          statusPill.textContent = oneDriveFileHandle ? 'เชื่อมต่อ OneDrive (Auto-Save)' : 'นำเข้าข้อมูลแล้ว (โหมดสำรอง)';
+          statusPill.textContent = oneDriveFileHandle
+            ? (isAutoReloadEnabled ? `Real-Time Sync (ทุก ${secLabel})` : 'เชื่อมต่อ OneDrive แล้ว')
+            : 'นำเข้าข้อมูลแล้ว (โหมดสำรอง)';
         }
         if (fileInfo) {
           fileInfo.innerHTML = `ไฟล์ที่ใช้งานอยู่: <strong class="font-mono text-sky-900">${escapeHtml(oneDriveFileName)}</strong>`;
@@ -1005,7 +1134,7 @@
         }
         if (regStatusText) {
           regStatusText.textContent = oneDriveFileHandle
-            ? `เชื่อมต่อไฟล์ ${oneDriveFileName} แล้ว (บันทึกอัตโนมัติ)`
+            ? `เชื่อมต่อไฟล์ ${oneDriveFileName} แล้ว (Real-Time Sync)`
             : `ใช้งานข้อมูลจากไฟล์ ${oneDriveFileName}`;
         }
         if (authBadge) {
@@ -1013,14 +1142,14 @@
           authBadge.textContent = `OneDrive: ${oneDriveFileName}`;
         }
       } else {
-        if (headerLabel) headerLabel.textContent = 'เชื่อมต่อ OneDrive';
-        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (headerLabel) headerLabel.textContent = authed ? 'เชื่อมต่อ OneDrive' : 'ล็อก OneDrive (ยืนยันรหัส)';
+        if (headerDot) headerDot.className = `w-2 h-2 rounded-full ${authed ? 'bg-amber-400' : 'bg-slate-300'}`;
         if (statusPill) {
           statusPill.className = 'text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
           statusPill.textContent = 'ยังไม่เชื่อมต่อ (Local)';
         }
         if (fileInfo) {
-          fileInfo.innerHTML = 'ยังไม่ได้เลือกไฟล์ <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">team_database.json</code> จากโฟลเดอร์ OneDrive';
+          fileInfo.innerHTML = 'ยังไม่ได้เลือกโฟลเดอร์หรือไฟล์ <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">team_database.json</code> จาก OneDrive';
         }
         if (lastSyncEl) lastSyncEl.classList.add('hidden');
         if (regStatusText) regStatusText.textContent = 'ยังไม่ได้เชื่อมไฟล์ฐานข้อมูล OneDrive';
@@ -1032,7 +1161,14 @@
     }
 
     function openOneDriveModal() {
+      if (!isAuthenticated()) {
+        showToast('กรุณายืนยันรหัสพนักงานที่ลงทะเบียนในระบบก่อนเชื่อมต่อ OneDrive');
+        openAuthModal();
+        return;
+      }
       updateOneDriveStatusUI();
+      const selectEl = document.getElementById('select-sync-interval');
+      if (selectEl) selectEl.value = String(syncIntervalMs);
       const createBtn = document.getElementById('btn-create-onedrive');
       if (createBtn) {
         if (canEdit()) {
@@ -1052,6 +1188,81 @@
       document.getElementById('onedrive-modal').classList.add('hidden');
     }
 
+    function dismissReconnectBanner() {
+      const banner = document.getElementById('onedrive-reconnect-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    // พยายามเชื่อมต่อไฟล์ OneDrive เดิมอัตโนมัติเมื่อเปิดหน้าจอ Monitor (เฉพาะผู้ที่ยืนยันรหัสพนักงานแล้วเท่านั้น)
+    async function tryAutoReconnectOneDrive() {
+      if (!isAuthenticated()) {
+        dismissReconnectBanner();
+        return;
+      }
+      const savedHandle = await loadOneDriveHandleFromDB();
+      if (!savedHandle) return;
+
+      try {
+        const perm = await savedHandle.queryPermission({ mode: 'read' });
+        if (perm === 'granted') {
+          if (savedHandle.kind === 'directory') {
+            oneDriveFileHandle = await savedHandle.getFileHandle('team_database.json');
+          } else {
+            oneDriveFileHandle = savedHandle;
+          }
+          await reloadOneDriveFile(false, true);
+          dismissReconnectBanner();
+          showToast(`เชื่อมต่อ OneDrive (${oneDriveFileHandle.name}) อัตโนมัติเรียบร้อยแล้ว`);
+        } else {
+          // เบราว์เซอร์ต้องรอ 1 คลิกจากผู้ใช้เพื่อยืนยันสิทธิ์ จึงแสดงแถบปุ่มคลิกเดียวด้านบนสุด
+          pendingSavedHandle = savedHandle;
+          const nameEl = document.getElementById('reconnect-file-name');
+          const banner = document.getElementById('onedrive-reconnect-banner');
+          if (nameEl) {
+            nameEl.textContent = savedHandle.kind === 'directory'
+              ? `โฟลเดอร์ ${savedHandle.name} / team_database.json`
+              : (savedHandle.name || 'team_database.json');
+          }
+          if (banner) banner.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.warn('Auto-reconnect check skipped:', err);
+      }
+    }
+
+    // 1-Click เชื่อมต่อโฟลเดอร์/ไฟล์ OneDrive เดิมโดยไม่ต้องเปิด File Explorer หาโฟลเดอร์ใหม่
+    async function reconnectSavedOneDriveFile() {
+      if (!isAuthenticated()) {
+        showToast('กรุณายืนยันรหัสพนักงานก่อนเชื่อมต่อ OneDrive');
+        openAuthModal();
+        return;
+      }
+      if (!pendingSavedHandle) {
+        openOneDriveModal();
+        return;
+      }
+      try {
+        const granted = await ensureHandlePermission(pendingSavedHandle, 'read');
+        if (granted) {
+          if (pendingSavedHandle.kind === 'directory') {
+            oneDriveFileHandle = await pendingSavedHandle.getFileHandle('team_database.json');
+          } else {
+            oneDriveFileHandle = pendingSavedHandle;
+          }
+          pendingSavedHandle = null;
+          dismissReconnectBanner();
+          await reloadOneDriveFile(true, true);
+          startAutoReloadTimerIfNeeded();
+        } else {
+          showToast('ยังไม่ได้รับสิทธิ์เข้าถึงโฟลเดอร์ กรุณากด "Allow" เมื่อเบราว์เซอร์สอบถาม');
+        }
+      } catch (err) {
+        console.error('Reconnect error:', err);
+        showToast('ไม่พบไฟล์ team_database.json ในตำแหน่งเดิม กรุณาเลือกโฟลเดอร์ OneDrive ใหม่อีกครั้ง');
+        openOneDriveModal();
+      }
+    }
+
     function applyLoadedDatabase(data, sourceFileName) {
       if (!data || typeof data !== 'object') {
         showToast('รูปแบบไฟล์ฐานข้อมูลไม่ถูกต้อง กรุณาเลือกไฟล์ team_database.json');
@@ -1061,10 +1272,8 @@
         const keys = Object.keys(data.employees);
         const isOnlyLegacyAdmin = keys.length === 1 && keys[0] === 'ADMIN001';
         if (isOnlyLegacyAdmin) {
-          // หากไฟล์เก่าบน OneDrive มีแค่ ADMIN001 ให้ใช้รายชื่อทีมจริง 5 ท่านแทนทันที
           registeredEmployees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
         } else {
-          // ผสานอีเมลตั้งต้นให้รหัสพนักงานที่ตรงกัน (กรณีไฟล์เก่ายังไม่มีฟิลด์ email)
           const merged = { ...data.employees };
           Object.entries(DEFAULT_EMPLOYEES).forEach(([id, defInfo]) => {
             if (merged[id] && !merged[id].email) {
@@ -1076,58 +1285,69 @@
       }
       if (Array.isArray(data.tasks)) {
         tasks = data.tasks.map(normalizeTask);
+    async function connectOneDriveFolder() {
+      if (!isAuthenticated()) {
+        showToast('กรุณายืนยันรหัสพนักงานก่อนเชื่อมต่อโฟลเดอร์ OneDrive');
+        openAuthModal();
+        return;
       }
-      oneDriveFileName = sourceFileName || 'team_database.json';
+      if (window.showDirectoryPicker) {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+          let fileHandle = null;
+          try {
+            fileHandle = await dirHandle.getFileHandle('team_database.json');
+          } catch (notFoundErr) {
+            if (canEdit()) {
+              const grantedWrite = await ensureHandlePermission(dirHandle, 'readwrite');
+              if (grantedWrite) {
+                fileHandle = await dirHandle.getFileHandle('team_database.json', { create: true });
+                oneDriveFileHandle = fileHandle;
+                oneDriveFileName = fileHandle.name || 'team_database.json';
+                await saveOneDriveHandleToDB(dirHandle);
+                await persistDatabase(true);
+                startAutoReloadTimerIfNeeded();
+                closeOneDriveModal();
+                return;
+              }
+            }
+            showToast(`ไม่พบไฟล์ team_database.json ในโฟลเดอร์ "${dirHandle.name}" กรุณาเลือกโฟลเดอร์แชร์ของทีมให้ถูกต้อง`);
+            return;
+          }
 
-      const bkk = getThailandNow();
-      const hh = String(bkk.getHours()).padStart(2, '0');
-      const mm = String(bkk.getMinutes()).padStart(2, '0');
-      const ss = String(bkk.getSeconds()).padStart(2, '0');
-      lastOneDriveSyncTime = `โหลดข้อมูลล่าสุดจาก OneDrive เวลา ${hh}:${mm}:${ss} น.`;
-
-      saveLocalCache();
-      refreshPicDropdowns();
-      updateOneDriveStatusUI();
-      renderRegisteredEmployeesList();
-      renderAuthModalList();
-      renderAll();
-      startAutoReloadTimerIfNeeded();
-    }
-
-    function toggleAutoReloadOneDrive(enabled) {
-      isAutoReloadEnabled = Boolean(enabled);
-      startAutoReloadTimerIfNeeded();
-      showToast(isAutoReloadEnabled
-        ? 'เปิดระบบ Auto-Reload จาก OneDrive ทุก 1 นาทีแล้ว'
-        : 'ปิดระบบ Auto-Reload ชั่วคราวแล้ว'
-      );
-    }
-
-    function startAutoReloadTimerIfNeeded() {
-      if (autoReloadIntervalId) {
-        clearInterval(autoReloadIntervalId);
-        autoReloadIntervalId = null;
+          oneDriveFileHandle = fileHandle;
+          pendingSavedHandle = null;
+          dismissReconnectBanner();
+          await saveOneDriveHandleToDB(dirHandle);
+          await reloadOneDriveFile(true, true);
+          closeOneDriveModal();
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          console.warn('DirectoryPicker unavailable, falling back to file picker:', err);
+        }
       }
-      if (isAutoReloadEnabled && oneDriveFileHandle) {
-        autoReloadIntervalId = setInterval(() => {
-          reloadOneDriveFile(false);
-        }, 60000);
-      }
+      await connectOneDriveFile();
     }
 
     async function connectOneDriveFile() {
+      if (!isAuthenticated()) {
+        showToast('กรุณายืนยันรหัสพนักงานก่อนเชื่อมต่อ OneDrive');
+        openAuthModal();
+        return;
+      }
       if (window.showOpenFilePicker) {
         try {
           const [handle] = await window.showOpenFilePicker({
             multiple: false,
             types: [{ description: 'OneDrive Team Database (JSON)', accept: { 'application/json': ['.json'] } }]
           });
-          const file = await handle.getFile();
-          const text = await file.text();
-          const parsed = JSON.parse(text);
           oneDriveFileHandle = handle;
-          applyLoadedDatabase(parsed, file.name);
-          showToast(`เชื่อมต่อไฟล์ ${file.name} จาก OneDrive เรียบร้อยแล้ว`);
+          pendingSavedHandle = null;
+          dismissReconnectBanner();
+          await saveOneDriveHandleToDB(handle);
+          await reloadOneDriveFile(true, true);
+          closeOneDriveModal();
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
@@ -1154,6 +1374,9 @@
           });
           oneDriveFileHandle = handle;
           oneDriveFileName = handle.name || 'team_database.json';
+          pendingSavedHandle = null;
+          dismissReconnectBanner();
+          await saveOneDriveHandleToDB(handle);
           await persistDatabase(true);
           startAutoReloadTimerIfNeeded();
           return;
@@ -1165,17 +1388,32 @@
       exportOneDriveFallback();
     }
 
-    async function reloadOneDriveFile(notify = false) {
+    async function reloadOneDriveFile(notify = false, forceParse = false) {
       if (!oneDriveFileHandle) {
         if (notify) showToast('ยังไม่ได้เชื่อมต่อไฟล์ OneDrive แบบอัตโนมัติ กรุณากด "เปิดไฟล์จาก OneDrive"');
         return;
       }
       try {
         const file = await oneDriveFileHandle.getFile();
+        const sig = `${file.lastModified}_${file.size}`;
+
+        // หากไฟล์ยังไม่ได้เปลี่ยนแปลง และไม่ได้กดบังคับโหลด ให้ข้ามไป (หน้าจอจะไม่กระตุก)
+        if (!forceParse && sig === lastLoadedFileSignature) {
+          return;
+        }
+
         const text = await file.text();
+        if (!text || !text.trim()) return;
         const parsed = JSON.parse(text);
+        const isUpdateFromExternal = Boolean(lastLoadedFileSignature) && sig !== lastLoadedFileSignature;
+        lastLoadedFileSignature = sig;
+
         applyLoadedDatabase(parsed, file.name);
-        if (notify) showToast(`อัปเดตข้อมูลล่าสุดจากไฟล์ ${file.name} เรียบร้อยแล้ว`);
+        if (notify) {
+          showToast(`อัปเดตข้อมูลล่าสุดจากไฟล์ ${file.name} เรียบร้อยแล้ว`);
+        } else if (isUpdateFromExternal) {
+          showToast(`ตรวจพบข้อมูลใหม่จาก OneDrive — อัปเดตหน้าจออัตโนมัติแล้ว!`);
+        }
       } catch (err) {
         console.error('Failed to reload OneDrive file:', err);
         if (notify) showToast('ไม่สามารถอ่านไฟล์ OneDrive ได้ กรุณากดเลือกไฟล์ใหม่อีกครั้ง');
@@ -1214,7 +1452,11 @@
       showToast('ดาวน์โหลดไฟล์ team_database.json แล้ว! สามารถนำไปวางในโฟลเดอร์ OneDrive ของทีมได้เลย');
     }
 
-    // ==================== 3. RBAC PERMISSION HELPERS ====================
+    // ==================== 4. RBAC PERMISSION HELPERS ====================
+    function isAuthenticated() {
+      return Boolean(currentEditor && currentEditor.empId);
+    }
+
     function canEdit() {
       return Boolean(currentEditor && currentEditor.canEdit);
     }
@@ -1242,6 +1484,7 @@
     }
 
     function updatePermissionsUI() {
+      const authed = isAuthenticated();
       const isEditor = canEdit();
       const badge = document.getElementById('auth-mode-badge');
       const btnOpenAuth = document.getElementById('btn-open-auth');
@@ -1253,19 +1496,109 @@
         else el.classList.add('hidden');
       });
 
-      if (isEditor) {
+      if (authed && isEditor) {
         authBar.className = 'flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200';
         badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800';
-        badge.innerHTML = `<i class="fa-solid fa-unlock text-emerald-600"></i><span>${escapeHtml(currentEditor.name)} (${escapeHtml(currentEditor.empId)})</span>`;
+        badge.innerHTML = `<i class="fa-solid fa-unlock text-emerald-600"></i><span>${escapeHtml(currentEditor.name)} (${escapeHtml(currentEditor.empId)}) • แก้ไขได้</span>`;
+        btnOpenAuth.classList.add('hidden');
+        btnLogout.classList.remove('hidden');
+      } else if (authed) {
+        authBar.className = 'flex items-center gap-2 bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200';
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold text-sky-800';
+        badge.innerHTML = `<i class="fa-solid fa-user-check text-sky-600"></i><span>${escapeHtml(currentEditor.name)} (${escapeHtml(currentEditor.empId)}) • ซิงค์ดูข้อมูล</span>`;
         btnOpenAuth.classList.add('hidden');
         btnLogout.classList.remove('hidden');
       } else {
         authBar.className = 'flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200';
         badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600';
-        badge.innerHTML = `<i class="fa-solid fa-lock text-slate-500"></i><span>โหมดอ่านอย่างเดียว (View-Only)</span>`;
+        badge.innerHTML = `<i class="fa-solid fa-lock text-slate-500"></i><span>ยังไม่ยืนยันตัวตน (ล็อก OneDrive)</span>`;
         btnOpenAuth.classList.remove('hidden');
         btnLogout.classList.add('hidden');
       }
+
+      updateOneDriveStatusUI();
+
+      if (activeDrawerTaskId) {
+        renderDrawer(activeDrawerTaskId);
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById('auth-emp-input').value = '';
+      document.getElementById('auth-error-msg').classList.add('hidden');
+      renderAuthModalList();
+      document.getElementById('auth-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('auth-emp-input').focus(), 100);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function renderAuthModalList() {
+      const listEl = document.getElementById('auth-registered-list');
+      if (!listEl) return;
+      updateOneDriveStatusUI();
+      listEl.innerHTML = '';
+      Object.entries(registeredEmployees).forEach(([empId, info]) => {
+        const li = document.createElement('li');
+        const permLabel = info.canEdit
+          ? '<span class="text-emerald-700 font-semibold">แก้ไข + ซิงค์ OneDrive</span>'
+          : '<span class="text-sky-700">ดูข้อมูล + ซิงค์ OneDrive</span>';
+        li.innerHTML = `<strong class="font-mono text-indigo-700">${escapeHtml(empId)}</strong> — ${escapeHtml(info.name)} <span class="text-slate-400">(${permLabel})</span>`;
+        listEl.appendChild(li);
+      });
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const inputId = document.getElementById('auth-emp-input').value.trim().toUpperCase();
+      const errEl = document.getElementById('auth-error-msg');
+      const emp = registeredEmployees[inputId];
+
+      if (!emp) {
+        errEl.textContent = `ไม่พบรหัสพนักงาน "${inputId}" ในระบบ กรุณาติดต่อ Group Leader เพื่อลงทะเบียนก่อนเชื่อมต่อ OneDrive`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentEditor = { empId: inputId, ...emp };
+      try {
+        sessionStorage.setItem(SESSION_KEY_AUTH_EMP, inputId);
+      } catch (err) {
+        console.warn('sessionStorage unavailable:', err);
+      }
+
+      closeAuthModal();
+      updatePermissionsUI();
+
+      if (emp.canEdit) {
+        showToast(`ยืนยันตัวตนสำเร็จ: ${emp.name} (${inputId}) — ปลดล็อกสิทธิ์แก้ไข & เชื่อมต่อ OneDrive แล้ว`);
+      } else {
+        showToast(`ยืนยันตัวตนสำเร็จ: ${emp.name} (${inputId}) — สามารถเชื่อมต่อโฟลเดอร์ OneDrive เพื่อรับอัปเดต Real-Time ได้แล้ว`);
+      }
+
+      // ตรวจสอบและเชื่อมต่อโฟลเดอร์ OneDrive ที่เคยบันทึกไว้โดยอัตโนมัติ
+      await tryAutoReconnectOneDrive();
+    }
+
+    function logoutEditor() {
+      currentEditor = null;
+      oneDriveFileHandle = null;
+      pendingSavedHandle = null;
+      if (autoReloadIntervalId) {
+        clearInterval(autoReloadIntervalId);
+        autoReloadIntervalId = null;
+      }
+      try {
+        sessionStorage.removeItem(SESSION_KEY_AUTH_EMP);
+      } catch (err) {
+        console.warn('sessionStorage remove failed:', err);
+      }
+      dismissReconnectBanner();
+      updatePermissionsUI();
+      showToast('ล็อกสิทธิ์เรียบร้อยแล้ว กรุณายืนยันรหัสพนักงานใหม่เมื่อต้องการเชื่อมต่อ OneDrive');
+    }
 
       if (activeDrawerTaskId) {
         renderDrawer(activeDrawerTaskId);
@@ -1327,7 +1660,7 @@
       showToast('ล็อกสิทธิ์เรียบร้อยแล้ว กลับสู่โหมดอ่านอย่างเดียว (View-Only)');
     }
 
-    // ==================== 4. REGISTER TEAM MEMBER MODAL ====================
+    // ==================== 5. REGISTER TEAM MEMBER MODAL ====================
     function openRegisterEmpModal() {
       if (!canEdit()) return;
       document.getElementById('reg-emp-fullname').value = '';
@@ -1410,7 +1743,6 @@
 
       const roleLabel = grantEdit ? 'Authorized Editor' : 'Team Member';
       registeredEmployees[empId] = { name: fullName, email, role: roleLabel, canEdit: grantEdit };
-      // จับคู่อีเมลของงานที่มีอยู่แล้วให้เป็นชื่อจริงทันที
       tasks = tasks.map(normalizeTask);
 
       await persistDatabase(false);
@@ -1443,7 +1775,7 @@
       showToast(`ลบพนักงานรหัส ${empId} ออกจากรายชื่อทีมเรียบร้อยแล้ว`);
     }
 
-    // ==================== 5. VIEW SWITCHING & FILTERING ====================
+    // ==================== 6. VIEW SWITCHING & FILTERING ====================
     function switchView(view) {
       activeView = view;
       const ov = document.getElementById('view-overview');
@@ -1503,7 +1835,7 @@
       });
     }
 
-    // ==================== 6. MASTER RENDER FUNCTIONS ====================
+    // ==================== 7. MASTER RENDER FUNCTIONS ====================
     function renderAll() {
       renderKPIs();
       renderTeamCapacity();
@@ -1609,6 +1941,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: { duration: 250 },
           plugins: {
             legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter, Noto Sans Thai', size: 11 } } }
           },
@@ -1782,7 +2115,7 @@
       container.innerHTML = html;
     }
 
-    // ==================== 7. DRAWER INTERACTIONS ====================
+    // ==================== 8. DRAWER INTERACTIONS ====================
     function openDrawer(taskId) {
       activeDrawerTaskId = taskId;
       renderDrawer(taskId);
@@ -1917,7 +2250,7 @@
       showToast(`บันทึกหลักฐาน ${rev} ลงใน ${task.id} เรียบร้อยแล้ว`);
     }
 
-    // ==================== 8. OUTLOOK AUTO-SYNC SIMULATION & MODALS ====================
+    // ==================== 9. OUTLOOK AUTO-SYNC SIMULATION & MODALS ====================
     async function simulateOutlookSync() {
       if (!canEdit()) return;
       const year = getThailandNow().getFullYear();
@@ -1999,7 +2332,7 @@
       showToast(`สร้างงาน ${id} (${type}) และแตก Process Checkpoints อัตโนมัติแล้ว`);
     }
 
-    // ==================== 9. EOD SEAT CLOSING MODAL ====================
+    // ==================== 10. EOD SEAT CLOSING MODAL ====================
     function openEodModal() {
       const pending = tasks.filter(t => t.status === 'PENDING_CLOSE');
       const listEl = document.getElementById('eod-list-container');
@@ -2057,7 +2390,7 @@
       }
     }
 
-    // ==================== 10. UTILITIES & INIT ====================
+    // ==================== 11. UTILITIES & INIT ====================
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -2080,7 +2413,7 @@
       }, 3200);
     }
 
-    function init() {
+    async function init() {
       updateRealTimeClock();
       setInterval(updateRealTimeClock, 1000);
 
@@ -2096,10 +2429,28 @@
         console.error('Failed to load cached tasks:', err);
       }
 
+      // กู้คืนสถานะการยืนยันรหัสพนักงานจาก sessionStorage (รีเฟรชหน้าจอไม่หลุด แต่ปิดเบราว์เซอร์จะถูกล้างอัตโนมัติ)
+      try {
+        const sessionEmpId = sessionStorage.getItem(SESSION_KEY_AUTH_EMP);
+        if (sessionEmpId && registeredEmployees[sessionEmpId]) {
+          currentEditor = { empId: sessionEmpId, ...registeredEmployees[sessionEmpId] };
+        }
+      } catch (err) {
+        console.warn('Failed to restore session auth:', err);
+      }
+
       refreshPicDropdowns();
       updatePermissionsUI();
       updateOneDriveStatusUI();
       renderAll();
+
+      if (isAuthenticated()) {
+        // ยืนยันตัวตนไว้แล้วในเซสชันนี้ (เช่น กด Refresh) ➔ เชื่อมต่อโฟลเดอร์ OneDrive อัตโนมัติ
+        await tryAutoReconnectOneDrive();
+      } else {
+        // เพิ่งเปิดเบราว์เซอร์ใหม่ ➔ เด้งหน้าต่างให้ยืนยันรหัสพนักงานก่อนเชื่อมต่อ OneDrive
+        openAuthModal();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', init);
