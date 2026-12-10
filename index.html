@@ -88,17 +88,6 @@
             <span id="header-onedrive-label">เชื่อมต่อ OneDrive</span>
             <span id="header-onedrive-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
           </button>
-            <button id="btn-logout-auth" onclick="logoutEditor()" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-100 text-rose-700 hover:bg-rose-200 transition cursor-pointer">
-              <i class="fa-solid fa-right-from-bracket mr-1"></i>ล็อกสิทธิ์
-            </button>
-          </div>
-
-          <!-- OneDrive Direct File Sync Button -->
-          <button id="btn-onedrive-sync" onclick="openOneDriveModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition cursor-pointer">
-            <i class="fa-solid fa-cloud text-sky-600"></i>
-            <span id="header-onedrive-label">เชื่อมต่อ OneDrive</span>
-            <span id="header-onedrive-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          </button>
 
           <!-- EOD SEAT Closing Summary Button -->
           <button onclick="openEodModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
@@ -204,13 +193,27 @@
 
     <!-- VIEW SWITCHER TABS & ACTIVE PIC FILTER BANNER -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="inline-flex bg-slate-200/70 p-1 rounded-xl w-fit">
-        <button id="tab-btn-overview" onclick="switchView('overview')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer">
-          <i class="fa-solid fa-chart-column mr-1.5"></i>ภาพรวมภาระงาน & รายการงาน
-        </button>
-        <button id="tab-btn-timeline" onclick="switchView('timeline')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-          <i class="fa-solid fa-bars-staggered mr-1.5"></i>ไทม์ไลน์กำหนดส่ง (Gantt View)
-        </button>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="inline-flex bg-slate-200/70 p-1 rounded-xl w-fit">
+          <button id="tab-btn-overview" onclick="switchView('overview')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer">
+            <i class="fa-solid fa-chart-column mr-1.5"></i>ภาพรวมภาระงาน & รายการงาน
+          </button>
+          <button id="tab-btn-timeline" onclick="switchView('timeline')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            <i class="fa-solid fa-bars-staggered mr-1.5"></i>ไทม์ไลน์กำหนดส่ง (Gantt View)
+          </button>
+        </div>
+
+        <!-- Team vs Personal Scope Switcher (Shown only when logged in) -->
+        <div id="scope-switcher-bar" class="hidden inline-flex items-center bg-indigo-100/80 p-1 rounded-xl border border-indigo-200 w-fit">
+          <button id="scope-btn-team" onclick="setViewScope('team')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-users"></i>
+            <span>ภาพรวมทั้งทีม</span>
+          </button>
+          <button id="scope-btn-personal" onclick="setViewScope('personal')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700/80 hover:text-indigo-900 transition cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-user"></i>
+            <span>งานของฉัน (<span id="scope-my-name">ส่วนตัว</span>)</span>
+          </button>
+        </div>
       </div>
 
       <div id="selected-pic-banner" class="hidden flex items-center gap-2 bg-indigo-50 border border-indigo-200 text-indigo-800 px-3.5 py-1.5 rounded-xl text-xs font-medium">
@@ -1285,6 +1288,37 @@
       }
       if (Array.isArray(data.tasks)) {
         tasks = data.tasks.map(normalizeTask);
+      }
+
+      oneDriveFileName = sourceFileName || 'team_database.json';
+      const bkk = getThailandNow();
+      const hh = String(bkk.getHours()).padStart(2, '0');
+      const mm = String(bkk.getMinutes()).padStart(2, '0');
+      const ss = String(bkk.getSeconds()).padStart(2, '0');
+      lastOneDriveSyncTime = `ซิงค์ล่าสุดเวลา ${hh}:${mm}:${ss} น.`;
+
+      saveLocalCache();
+      refreshPicDropdowns();
+      updatePermissionsUI();
+      updateOneDriveStatusUI();
+      renderAll();
+      startAutoReloadTimerIfNeeded();
+    }
+
+    function startAutoReloadTimerIfNeeded() {
+      if (autoReloadIntervalId) {
+        clearInterval(autoReloadIntervalId);
+        autoReloadIntervalId = null;
+      }
+      if (oneDriveFileHandle && isAutoReloadEnabled && isAuthenticated()) {
+        autoReloadIntervalId = setInterval(() => {
+          if (oneDriveFileHandle && isAutoReloadEnabled && isAuthenticated()) {
+            reloadOneDriveFile(false, false);
+          }
+        }, syncIntervalMs);
+      }
+    }
+
     async function connectOneDriveFolder() {
       if (!isAuthenticated()) {
         showToast('กรุณายืนยันรหัสพนักงานก่อนเชื่อมต่อโฟลเดอร์ OneDrive');
@@ -1517,9 +1551,67 @@
       }
 
       updateOneDriveStatusUI();
+      updateScopeSwitcherUI();
 
       if (activeDrawerTaskId) {
         renderDrawer(activeDrawerTaskId);
+      }
+    }
+
+    function updateScopeSwitcherUI() {
+      const bar = document.getElementById('scope-switcher-bar');
+      const btnTeam = document.getElementById('scope-btn-team');
+      const btnPersonal = document.getElementById('scope-btn-personal');
+      const myNameEl = document.getElementById('scope-my-name');
+      if (!bar || !btnTeam || !btnPersonal) return;
+
+      if (!isAuthenticated()) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      const firstName = (currentEditor.name || 'ส่วนตัว').split(/\s+/)[0];
+      if (myNameEl) myNameEl.textContent = firstName;
+
+      const isPersonalMode = selectedPicFilter === currentEditor.name;
+      const isTeamMode = selectedPicFilter === null;
+
+      btnTeam.className = isTeamMode
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer inline-flex items-center gap-1.5'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700/80 hover:text-indigo-900 transition cursor-pointer inline-flex items-center gap-1.5';
+
+      btnPersonal.className = isPersonalMode
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-xs transition cursor-pointer inline-flex items-center gap-1.5'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700/80 hover:text-indigo-900 transition cursor-pointer inline-flex items-center gap-1.5';
+    }
+
+    function setViewScope(scope) {
+      if (scope === 'personal' && isAuthenticated()) {
+        selectedPicFilter = currentEditor.name;
+      } else {
+        selectedPicFilter = null;
+      }
+      syncFilterBannerUI();
+      updateScopeSwitcherUI();
+      renderAll();
+    }
+
+    function syncFilterBannerUI() {
+      const banner = document.getElementById('selected-pic-banner');
+      const nameEl = document.getElementById('selected-pic-name');
+      const resetBtn = document.getElementById('btn-reset-chart');
+      const subtitle = document.getElementById('chart-subtitle');
+
+      if (selectedPicFilter) {
+        if (banner) banner.classList.remove('hidden');
+        if (nameEl) nameEl.textContent = selectedPicFilter;
+        if (resetBtn) resetBtn.classList.remove('hidden');
+        if (subtitle) subtitle.textContent = `กำลังแสดงสัดส่วนงานเฉพาะ: ${selectedPicFilter}`;
+      } else {
+        if (banner) banner.classList.add('hidden');
+        if (resetBtn) resetBtn.classList.add('hidden');
+        if (subtitle) subtitle.textContent = 'แสดงภาพรวมสมาชิกทุกคน (คลิกชื่อด้านขวาเพื่อดูเฉพาะบุคคล)';
       }
     }
 
@@ -1584,6 +1676,7 @@
 
     function logoutEditor() {
       currentEditor = null;
+      selectedPicFilter = null;
       oneDriveFileHandle = null;
       pendingSavedHandle = null;
       if (autoReloadIntervalId) {
@@ -1596,68 +1689,10 @@
         console.warn('sessionStorage remove failed:', err);
       }
       dismissReconnectBanner();
+      syncFilterBannerUI();
       updatePermissionsUI();
-      showToast('ล็อกสิทธิ์เรียบร้อยแล้ว กรุณายืนยันรหัสพนักงานใหม่เมื่อต้องการเชื่อมต่อ OneDrive');
-    }
-
-      if (activeDrawerTaskId) {
-        renderDrawer(activeDrawerTaskId);
-      }
-    }
-
-    function openAuthModal() {
-      document.getElementById('auth-emp-input').value = '';
-      document.getElementById('auth-error-msg').classList.add('hidden');
-      renderAuthModalList();
-      document.getElementById('auth-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('auth-emp-input').focus(), 100);
-    }
-
-    function closeAuthModal() {
-      document.getElementById('auth-modal').classList.add('hidden');
-    }
-
-    function renderAuthModalList() {
-      const listEl = document.getElementById('auth-registered-list');
-      if (!listEl) return;
-      updateOneDriveStatusUI();
-      listEl.innerHTML = '';
-      const editorsOnly = Object.entries(registeredEmployees).filter(([, info]) => Boolean(info.canEdit));
-      editorsOnly.forEach(([empId, info]) => {
-        const li = document.createElement('li');
-        li.innerHTML = `<strong class="font-mono text-indigo-700">${escapeHtml(empId)}</strong> — ${escapeHtml(info.name)} <span class="text-slate-400">(${escapeHtml(info.role || 'Editor')})</span>`;
-        listEl.appendChild(li);
-      });
-    }
-
-    function handleAuthSubmit(e) {
-      e.preventDefault();
-      const inputId = document.getElementById('auth-emp-input').value.trim().toUpperCase();
-      const errEl = document.getElementById('auth-error-msg');
-      const emp = registeredEmployees[inputId];
-
-      if (!emp) {
-        errEl.textContent = `ไม่พบรหัสพนักงาน "${inputId}" ในระบบ กรุณาติดต่อ Group Leader`;
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      if (!emp.canEdit) {
-        errEl.textContent = `พบรหัส ${inputId} (${emp.name}) ในรายชื่อทีม แต่ยังไม่ได้รับการติ๊กยืนยันสิทธิ์แก้ไข (ใช้งานได้เฉพาะโหมดดูหน้า Monitor)`;
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      currentEditor = { empId: inputId, ...emp };
-      closeAuthModal();
-      updatePermissionsUI();
-      showToast(`ปลดล็อกสิทธิ์แก้ไขสำเร็จ: ยินดีต้อนรับ ${emp.name} (${inputId})`);
-    }
-
-    function logoutEditor() {
-      currentEditor = null;
-      updatePermissionsUI();
-      showToast('ล็อกสิทธิ์เรียบร้อยแล้ว กลับสู่โหมดอ่านอย่างเดียว (View-Only)');
+      renderAll();
+      showToast('ล็อกสิทธิ์เรียบร้อยแล้ว กลับสู่หน้าภาพรวมทั้งทีม');
     }
 
     // ==================== 5. REGISTER TEAM MEMBER MODAL ====================
@@ -1799,22 +1834,8 @@
 
     function selectTeamMember(picName) {
       selectedPicFilter = (selectedPicFilter === picName) ? null : picName;
-      const banner = document.getElementById('selected-pic-banner');
-      const nameEl = document.getElementById('selected-pic-name');
-      const resetBtn = document.getElementById('btn-reset-chart');
-      const subtitle = document.getElementById('chart-subtitle');
-
-      if (selectedPicFilter) {
-        banner.classList.remove('hidden');
-        nameEl.textContent = selectedPicFilter;
-        resetBtn.classList.remove('hidden');
-        subtitle.textContent = `กำลังแสดงสัดส่วนงานเฉพาะ: ${selectedPicFilter}`;
-      } else {
-        banner.classList.add('hidden');
-        resetBtn.classList.add('hidden');
-        subtitle.textContent = 'แสดงภาพรวมสมาชิกทุกคน (คลิกชื่อด้านขวาเพื่อดูเฉพาะบุคคล)';
-      }
-
+      syncFilterBannerUI();
+      updateScopeSwitcherUI();
       renderAll();
     }
 
@@ -2440,6 +2461,7 @@
       }
 
       refreshPicDropdowns();
+      syncFilterBannerUI();
       updatePermissionsUI();
       updateOneDriveStatusUI();
       renderAll();
@@ -2447,9 +2469,6 @@
       if (isAuthenticated()) {
         // ยืนยันตัวตนไว้แล้วในเซสชันนี้ (เช่น กด Refresh) ➔ เชื่อมต่อโฟลเดอร์ OneDrive อัตโนมัติ
         await tryAutoReconnectOneDrive();
-      } else {
-        // เพิ่งเปิดเบราว์เซอร์ใหม่ ➔ เด้งหน้าต่างให้ยืนยันรหัสพนักงานก่อนเชื่อมต่อ OneDrive
-        openAuthModal();
       }
     }
 
