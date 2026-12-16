@@ -111,22 +111,6 @@
             <i class="fa-solid fa-user-plus"></i>
             <span>เพิ่มพนักงานในทีม</span>
           </button>
-
-          <!-- Editor-Only Action Buttons -->
-          <button id="btn-outlook-sync" onclick="simulateOutlookSync()" class="hidden editor-only inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">
-            <i class="fa-solid fa-envelope-open-text"></i>
-            <span>ดึงเมล Assign ใหม่</span>
-          </button>
-
-          <button id="btn-add-task" onclick="openAddTaskModal()" class="hidden editor-only inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs cursor-pointer">
-            <i class="fa-solid fa-plus"></i>
-            <span>เพิ่ม / นำเข้างาน</span>
-          </button>
-
-          <button id="btn-register-emp" onclick="openRegisterEmpModal()" class="hidden editor-only inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-xs cursor-pointer">
-            <i class="fa-solid fa-user-plus"></i>
-            <span>ลงทะเบียนพนักงานในทีม</span>
-          </button>
         </div>
       </div>
     </div>
@@ -2004,40 +1988,44 @@
         workloadChartInstance.destroy();
       }
 
-      workloadChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            { label: 'กำลังดำเนินการ', data: dataProgress, backgroundColor: '#4f46e5', borderRadius: 6, maxBarThickness: 44 },
-            { label: 'Waiting โรงงาน', data: dataWaiting, backgroundColor: '#f59e0b', borderRadius: 6, maxBarThickness: 44 },
-            { label: 'เสร็จแล้ว (รอปิด SEAT)', data: dataDone, backgroundColor: '#10b981', borderRadius: 6, maxBarThickness: 44 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 250 },
-          plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter, Noto Sans Thai', size: 11 } } }
+      try {
+        workloadChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'กำลังดำเนินการ', data: dataProgress, backgroundColor: '#4f46e5', borderRadius: 6, maxBarThickness: 44 },
+              { label: 'Waiting โรงงาน', data: dataWaiting, backgroundColor: '#f59e0b', borderRadius: 6, maxBarThickness: 44 },
+              { label: 'เสร็จแล้ว (รอปิด SEAT)', data: dataDone, backgroundColor: '#10b981', borderRadius: 6, maxBarThickness: 44 }
+            ]
           },
-          scales: {
-            x: {
-              stacked: true,
-              grid: { display: false },
-              ticks: {
-                autoSkip: false,
-                minRotation: 90,
-                maxRotation: 90,
-                align: 'center',
-                padding: 6,
-                font: { family: 'Inter, Noto Sans Thai', size: 11 }
-              }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 250 },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter, Noto Sans Thai', size: 11 } } }
             },
-            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+            scales: {
+              x: {
+                stacked: true,
+                grid: { display: false },
+                ticks: {
+                  autoSkip: false,
+                  minRotation: 90,
+                  maxRotation: 90,
+                  align: 'center',
+                  padding: 6,
+                  font: { family: 'Inter, Noto Sans Thai', size: 11 }
+                }
+              },
+              y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+            }
           }
-        }
-      });
+        });
+      } catch (err) {
+        console.error('Workload chart render error:', err);
+      }
     }
 
     function renderTaskTable() {
