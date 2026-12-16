@@ -1032,16 +1032,19 @@
       return cleaned;
     }
 
-    // แปลงลิงก์ Outlook Web ให้ชี้เข้า Tenant บริษัท (@mitsubishielevator.co.th) เพื่อกันเด้งไป ADFS บัญชีอื่น
+    // แปลงลิงก์ Outlook Web ให้ใช้ Home Realm Discovery (?realm=mitsubishielevator.co.th)
+    // เพื่อบังคับข้ามบัญชีมหาวิทยาลัย (@dome.tu.ac.th) และเด้งเข้าหน้า Login ของบริษัทโดยตรง
     function formatCompanyOutlookUrl(rawUrl) {
       if (!rawUrl) return '';
       const url = String(rawUrl).trim();
-      const tenantHint = (currentEditor && currentEditor.email) ? currentEditor.email.trim() : COMPANY_EMAIL_DOMAIN;
-      if (url.startsWith('https://outlook.office.com/mail/deeplink/')) {
-        return url.replace('https://outlook.office.com/mail/deeplink/', `https://outlook.office.com/mail/${tenantHint}/deeplink/`);
+      const match = url.match(/\/deeplink\/read\/([^/?#]+)/i);
+      if (match && match[1]) {
+        const encodedId = match[1];
+        return `https://outlook.office.com/owa/?realm=${COMPANY_EMAIL_DOMAIN}&exvsurl=1&viewmodel=ReadMessageItem&ItemID=${encodedId}`;
       }
-      if (url.startsWith('https://outlook.office365.com/mail/deeplink/')) {
-        return url.replace('https://outlook.office365.com/mail/deeplink/', `https://outlook.office.com/mail/${tenantHint}/deeplink/`);
+      if (url.includes('outlook.office.com/owa/') && !url.includes('realm=')) {
+        const sep = url.includes('?') ? '&' : '?';
+        return `${url}${sep}realm=${COMPANY_EMAIL_DOMAIN}`;
       }
       return url;
     }
@@ -1119,7 +1122,7 @@
     function buildDatabasePayload() {
       const bkk = getThailandNow();
       return {
-        version: '2.4',
+        version: '2.5',
         storage: 'OneDrive Direct File Sync (Real-Time)',
         updatedAt: bkk.toISOString(),
         updatedBy: currentEditor ? `${currentEditor.empId} (${currentEditor.name})` : 'System',
