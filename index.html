@@ -52,14 +52,14 @@
             </div>
             <div>
               <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Team Task Monitoring & Workload</h1>
-              <p class="text-[11px] text-slate-500">Smart Companion Layer • SEAT W00–W09 Checkpoints & Real-Time OneDrive Sync</p>
+              <p class="text-[11px] text-slate-500">Monitoring real time with Onedrive sync Sync</p>
             </div>
           </div>
 
           <!-- Real-Time Thailand Clock Pill -->
           <div class="flex items-center gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs shadow-xs">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-slate-300 hidden sm:inline">Today (TH):</span>
+            <span class="text-slate-300 hidden sm:inline">Today:</span>
             <span id="realtime-date-th" class="font-semibold">--/--/----</span>
             <span class="text-slate-500">|</span>
             <span id="realtime-clock-th" class="font-mono font-bold text-emerald-300">00:00:00</span>
@@ -92,14 +92,14 @@
           <!-- EOD SEAT Closing Summary Button -->
           <button onclick="openEodModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
             <i class="fa-regular fa-bell text-amber-600"></i>
-            <span>สรุปงานรอปิด SEAT (17:00)</span>
+            <span>สรุปงานรอปิดในระบบ SEAT </span>
             <span id="eod-badge-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white">0</span>
           </button>
 
           <!-- Editor-Only Action Buttons -->
           <button id="btn-outlook-sync" onclick="simulateOutlookSync()" class="hidden editor-only inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">
             <i class="fa-solid fa-envelope-open-text"></i>
-            <span>ดึงเมล Assign ใหม่</span>
+            <span>เพิ่ม Email งานที่ถูก Assign กรณีระบบไม่บันทึก </span>
           </button>
 
           <button id="btn-add-task" onclick="openAddTaskModal()" class="hidden editor-only inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs cursor-pointer">
@@ -109,7 +109,7 @@
 
           <button id="btn-register-emp" onclick="openRegisterEmpModal()" class="hidden editor-only inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-xs cursor-pointer">
             <i class="fa-solid fa-user-plus"></i>
-            <span>ลงทะเบียนพนักงานในทีม</span>
+            <span>เพิ่มพนักงานในทีม</span>
           </button>
         </div>
       </div>
@@ -148,9 +148,9 @@
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium text-slate-500">งานที่กำลังถือทั้งหมด</p>
+          <p class="text-xs font-medium text-slate-500">งานที่มีทั้งหมด</p>
           <h2 id="kpi-total" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">Active Tasks ในระบบทีม</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">All active assignment</p>
         </div>
         <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
           <i class="fa-solid fa-briefcase"></i>
@@ -159,9 +159,9 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium text-slate-500">ใกล้กำหนด / เกิน SLA</p>
+          <p class="text-xs font-medium text-slate-500">ใกล้กำหนด/เกิน Due date</p>
           <h2 id="kpi-urgent" class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1">0</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">เหลือ ≤ 2 วัน หรือเลย Due Date</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">เหลือ ≤ 2 วัน หรือเกิน Due Date</p>
         </div>
         <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
           <i class="fa-solid fa-triangle-exclamation"></i>
@@ -170,9 +170,9 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium text-slate-500">Waiting โรงงาน (หยุด SLA)</p>
+          <p class="text-xs font-medium text-slate-500">Waiting โรงงาน</p>
           <h2 id="kpi-waiting" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">รอคำตอบ/ราคาจากโรงงาน</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">รอ T/I reply หรือ ราคาจากโรงงาน</p>
         </div>
         <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
           <i class="fa-solid fa-hourglass-half"></i>
@@ -181,9 +181,9 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium text-slate-500">เสร็จแล้ว (รอปิด SEAT)</p>
+          <p class="text-xs font-medium text-slate-500">งานที่เสร็จแล้ว (รอปิดในระบบ SEAT)</p>
           <h2 id="kpi-pending-close" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">หยุดนับเวลา • รอปิดตอน 17:00</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">หยุดนับเวลา</p>
         </div>
         <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
           <i class="fa-solid fa-circle-check"></i>
@@ -199,7 +199,7 @@
             <i class="fa-solid fa-chart-column mr-1.5"></i>ภาพรวมภาระงาน & รายการงาน
           </button>
           <button id="tab-btn-timeline" onclick="switchView('timeline')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-            <i class="fa-solid fa-bars-staggered mr-1.5"></i>ไทม์ไลน์กำหนดส่ง (Gantt View)
+            <i class="fa-solid fa-bars-staggered mr-1.5"></i>ไทม์ไลน์กำหนดส่ง
           </button>
         </div>
 
@@ -233,7 +233,7 @@
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">สัดส่วนภาระงานรายบุคคล (Workload)</h3>
+              <h3 class="text-sm font-bold text-slate-900">สัดส่วนภาระงานรายบุคคล</h3>
               <p id="chart-subtitle" class="text-[11px] text-slate-500">แสดงภาพรวมสมาชิกทุกคน (คลิกชื่อด้านขวาเพื่อดูเฉพาะบุคคล)</p>
             </div>
             <button id="btn-reset-chart" onclick="selectTeamMember(null)" class="hidden text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
@@ -268,7 +268,7 @@
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-slate-900">รายการติดตามงาน & Process Checkpoints</h3>
-            <p class="text-[11px] text-slate-500">คลิกที่แถวงานเพื่อเปิดดูขั้นตอนย่อย (Checkpoints), ปรับสถานะ Waiting หรือดูประวัติอีเมล</p>
+            <p class="text-[11px] text-slate-500">คลิกที่แถวงานเพื่อเปิดดูขั้นตอนย่อย (Checkpoints), ปรับสถานะ Waiting, ลบงาน หรือดูประวัติอีเมล</p>
           </div>
 
           <!-- Filters -->
@@ -309,7 +309,7 @@
                 <th class="py-3 px-4 font-semibold">ความคืบหน้า (Checkpoints)</th>
                 <th class="py-3 px-4 font-semibold">สถานะ</th>
                 <th class="py-3 px-4 font-semibold">กำหนดส่ง (Due Date)</th>
-                <th class="py-3 px-4 font-semibold text-right">หลักฐานเมล</th>
+                <th class="py-3 px-4 font-semibold text-right">หลักฐานจากอีเมล</th>
               </tr>
             </thead>
             <tbody id="task-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -372,7 +372,7 @@
 
       <!-- 1-Click Status Toggle -->
       <div>
-        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">1-Click Status Action (ควบคุม SLA)</h4>
+        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">1-Click Status Action</h4>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <button id="btn-status-progress" onclick="changeTaskStatus('IN_PROGRESS')" class="drawer-edit-btn px-3 py-2.5 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
             <i class="fa-solid fa-spinner"></i> กำลังดำเนินการ
@@ -437,8 +437,53 @@
           </div>
         </form>
       </div>
+
+      <!-- Danger Zone: Delete Task (Editor Only) -->
+      <div id="drawer-delete-section" class="hidden pt-4 border-t border-slate-200">
+        <button type="button" onclick="openDeleteConfirmModal(activeDrawerTaskId)" class="w-full py-2.5 px-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:border-rose-300 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>ลบรายการงานนี้ออกจากระบบ (และบันทึกทับลง OneDrive)</span>
+        </button>
+      </div>
     </div>
   </aside>
+
+  <!-- ==================== MODAL: CONFIRM DELETE TASK (CUSTOM MODAL) ==================== -->
+  <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center">
+            <i class="fa-regular fa-trash-can"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-rose-950">ยืนยันการลบรายการงาน</h3>
+            <p class="text-[11px] text-rose-700">เมื่อลบแล้วระบบจะบันทึกทับลงไฟล์ OneDrive อัตโนมัติ</p>
+          </div>
+        </div>
+        <button onclick="closeDeleteConfirmModal()" class="text-rose-700 hover:text-rose-950 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div id="delete-target-id" class="font-mono text-xs font-bold text-indigo-700">-</div>
+          <div id="delete-target-title" class="text-xs font-semibold text-slate-800 leading-snug">-</div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closeDeleteConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="button" onclick="confirmDeleteTask()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-xs cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-regular fa-trash-can"></i>
+            <span>ยืนยันลบงานนี้</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== MODAL: VERIFY EMPLOYEE ID (RBAC AUTH) ==================== -->
   <div id="auth-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
@@ -536,7 +581,7 @@
             <input type="checkbox" id="reg-emp-can-edit" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
             <div class="text-xs leading-snug">
               <div class="font-semibold text-slate-800">ยืนยันการให้สิทธิ์แก้ไขข้อมูล (Grant Edit Permission)</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">หากไม่ติ๊กเครื่องหมายถูก จะเป็นการเพิ่มชื่อสมาชิกในทีมเท่านั้น (ดูหน้า Monitor ได้อย่างเดียว)</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">หากไม่ติ๊กเครื่องหมายถูก จะเป็นการเพิ่มชื่อสมาชิกในทีมเท่านั้น (ดูหน้า Monitor และซิงค์ OneDrive ได้อย่างเดียว)</div>
             </div>
           </label>
 
@@ -620,7 +665,7 @@
             </div>
             <div>
               <div class="text-xs font-bold text-sky-950">เลือกโฟลเดอร์ OneDrive ทีม</div>
-              <div class="text-[11px] text-sky-800 mt-0.5">เลือกโฟลเดอร์ที่เก็บ <span class="font-mono">team_database.json</span> เพื่อซิงค์อัตโนมัติ (แนะนำสำหรับทุกคน)</div>
+              <div class="text-[11px] text-sky-800 mt-0.5">เข้าไปในโฟลเดอร์แล้วกด <strong>Select Folder</strong> ได้เลย (ซ่อนไฟล์เป็นปกติ)</div>
             </div>
           </button>
 
@@ -662,7 +707,7 @@
         <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-[11px] text-slate-600 space-y-1">
           <div class="font-bold text-indigo-950"><i class="fa-solid fa-circle-info mr-1 text-indigo-600"></i>ทิปให้ Chrome/Edge เชื่อมต่ออัตโนมัติ 100% ทุกครั้งที่เปิดเว็บ</div>
           <ul class="list-disc list-inside space-y-0.5">
-            <li>ระบบจะ <strong>จำไฟล์เดิมไว้ในเบราว์เซอร์อัตโนมัติ</strong> ครั้งต่อไปที่เปิดหน้าเว็บ จะมีแถบด้านบนให้กด <em>"เชื่อมต่อ Real-Time ทันที"</em> ในคลิกเดียว (ไม่ต้องหาโฟลเดอร์ใหม่)</li>
+            <li>ระบบจะ <strong>จำโฟลเดอร์/ไฟล์เดิมไว้ในเบราว์เซอร์อัตโนมัติ</strong> ครั้งต่อไปที่เปิดหน้าเว็บ จะมีแถบด้านบนให้กด <em>"เชื่อมต่อ Real-Time ทันที"</em> ในคลิกเดียว (ไม่ต้องหาโฟลเดอร์ใหม่)</li>
             <li>หาก Chrome/Edge ขึ้นป๊อปอัปถามสิทธิ์เข้าถึงไฟล์ ให้เลือก <strong>"Allow on every visit"</strong> (อนุญาตทุกครั้งที่เข้าเว็บ) หน้าจอจะเชื่อมและซิงค์อัตโนมัติทันทีตั้งแต่เปิดหน้าแรกเลยครับ</li>
           </ul>
         </div>
@@ -1002,6 +1047,7 @@
     let selectedPicFilter = null;
     let activeView = 'overview';
     let activeDrawerTaskId = null;
+    let pendingDeleteTaskId = null;
     let workloadChartInstance = null;
     let simulatedSyncCounter = 1;
 
@@ -1046,7 +1092,7 @@
     function buildDatabasePayload() {
       const bkk = getThailandNow();
       return {
-        version: '2.2',
+        version: '2.3',
         storage: 'OneDrive Direct File Sync (Real-Time)',
         updatedAt: bkk.toISOString(),
         updatedBy: currentEditor ? `${currentEditor.empId} (${currentEditor.name})` : 'System',
@@ -1077,7 +1123,6 @@
           await writable.write(JSON.stringify(buildDatabasePayload(), null, 2));
           await writable.close();
 
-          // อัปเดต signature ล่าสุดเพื่อไม่ให้ตัว watcher คิดว่าคนอื่นแก้
           const updatedFile = await oneDriveFileHandle.getFile();
           lastLoadedFileSignature = `${updatedFile.lastModified}_${updatedFile.size}`;
 
@@ -1170,8 +1215,6 @@
         return;
       }
       updateOneDriveStatusUI();
-      const selectEl = document.getElementById('select-sync-interval');
-      if (selectEl) selectEl.value = String(syncIntervalMs);
       const createBtn = document.getElementById('btn-create-onedrive');
       if (createBtn) {
         if (canEdit()) {
@@ -1196,7 +1239,6 @@
       if (banner) banner.classList.add('hidden');
     }
 
-    // พยายามเชื่อมต่อไฟล์ OneDrive เดิมอัตโนมัติเมื่อเปิดหน้าจอ Monitor (เฉพาะผู้ที่ยืนยันรหัสพนักงานแล้วเท่านั้น)
     async function tryAutoReconnectOneDrive() {
       if (!isAuthenticated()) {
         dismissReconnectBanner();
@@ -1217,7 +1259,6 @@
           dismissReconnectBanner();
           showToast(`เชื่อมต่อ OneDrive (${oneDriveFileHandle.name}) อัตโนมัติเรียบร้อยแล้ว`);
         } else {
-          // เบราว์เซอร์ต้องรอ 1 คลิกจากผู้ใช้เพื่อยืนยันสิทธิ์ จึงแสดงแถบปุ่มคลิกเดียวด้านบนสุด
           pendingSavedHandle = savedHandle;
           const nameEl = document.getElementById('reconnect-file-name');
           const banner = document.getElementById('onedrive-reconnect-banner');
@@ -1233,7 +1274,6 @@
       }
     }
 
-    // 1-Click เชื่อมต่อโฟลเดอร์/ไฟล์ OneDrive เดิมโดยไม่ต้องเปิด File Explorer หาโฟลเดอร์ใหม่
     async function reconnectSavedOneDriveFile() {
       if (!isAuthenticated()) {
         showToast('กรุณายืนยันรหัสพนักงานก่อนเชื่อมต่อ OneDrive');
@@ -1424,14 +1464,13 @@
 
     async function reloadOneDriveFile(notify = false, forceParse = false) {
       if (!oneDriveFileHandle) {
-        if (notify) showToast('ยังไม่ได้เชื่อมต่อไฟล์ OneDrive แบบอัตโนมัติ กรุณากด "เปิดไฟล์จาก OneDrive"');
+        if (notify) showToast('ยังไม่ได้เชื่อมต่อไฟล์ OneDrive แบบอัตโนมัติ กรุณากด "เลือกโฟลเดอร์ OneDrive ทีม"');
         return;
       }
       try {
         const file = await oneDriveFileHandle.getFile();
         const sig = `${file.lastModified}_${file.size}`;
 
-        // หากไฟล์ยังไม่ได้เปลี่ยนแปลง และไม่ได้กดบังคับโหลด ให้ข้ามไป (หน้าจอจะไม่กระตุก)
         if (!forceParse && sig === lastLoadedFileSignature) {
           return;
         }
@@ -1663,6 +1702,7 @@
 
       closeAuthModal();
       updatePermissionsUI();
+      renderAll();
 
       if (emp.canEdit) {
         showToast(`ยืนยันตัวตนสำเร็จ: ${emp.name} (${inputId}) — ปลดล็อกสิทธิ์แก้ไข & เชื่อมต่อ OneDrive แล้ว`);
@@ -1670,7 +1710,6 @@
         showToast(`ยืนยันตัวตนสำเร็จ: ${emp.name} (${inputId}) — สามารถเชื่อมต่อโฟลเดอร์ OneDrive เพื่อรับอัปเดต Real-Time ได้แล้ว`);
       }
 
-      // ตรวจสอบและเชื่อมต่อโฟลเดอร์ OneDrive ที่เคยบันทึกไว้โดยอัตโนมัติ
       await tryAutoReconnectOneDrive();
     }
 
@@ -1979,6 +2018,8 @@
       if (!tbody) return;
 
       const filtered = getFilteredTasks();
+      const isEditor = canEdit();
+
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
@@ -2049,9 +2090,16 @@
               <div>${dueBadge}</div>
             </td>
             <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
-              <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
-                <i class="fa-regular fa-envelope text-slate-400"></i> ${task.emailLogs.length}
-              </span>
+              <div class="inline-flex items-center justify-end gap-1.5">
+                <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+                  <i class="fa-regular fa-envelope text-slate-400"></i> ${task.emailLogs.length}
+                </span>
+                ${isEditor ? `
+                  <button type="button" onclick="openDeleteConfirmModal('${escapeHtml(task.id)}', event)" title="ลบรายการงานนี้" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                    <i class="fa-regular fa-trash-can"></i>
+                  </button>
+                ` : ''}
+              </div>
             </td>
           </tr>
         `;
@@ -2136,7 +2184,7 @@
       container.innerHTML = html;
     }
 
-    // ==================== 8. DRAWER INTERACTIONS ====================
+    // ==================== 8. DRAWER INTERACTIONS & CUSTOM DELETE MODAL ====================
     function openDrawer(taskId) {
       activeDrawerTaskId = taskId;
       renderDrawer(taskId);
@@ -2163,12 +2211,15 @@
 
       const roBanner = document.getElementById('drawer-readonly-banner');
       const addLogForm = document.getElementById('drawer-add-log-form');
+      const deleteSection = document.getElementById('drawer-delete-section');
       if (isEditor) {
         roBanner.classList.add('hidden');
         addLogForm.classList.remove('hidden');
+        if (deleteSection) deleteSection.classList.remove('hidden');
       } else {
         roBanner.classList.remove('hidden');
         addLogForm.classList.add('hidden');
+        if (deleteSection) deleteSection.classList.add('hidden');
       }
 
       const statusMap = {
@@ -2216,6 +2267,40 @@
           </div>
         `).join('');
       }
+    }
+
+    function openDeleteConfirmModal(taskId, evt) {
+      if (evt) evt.stopPropagation();
+      if (!canEdit()) {
+        showToast('กรุณายืนยันรหัสพนักงานที่มีสิทธิ์แก้ไขก่อนลบงาน');
+        return;
+      }
+      const target = tasks.find(t => t.id === taskId);
+      if (!target) return;
+
+      pendingDeleteTaskId = taskId;
+      document.getElementById('delete-target-id').textContent = target.id;
+      document.getElementById('delete-target-title').textContent = target.title;
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteConfirmModal() {
+      pendingDeleteTaskId = null;
+      document.getElementById('delete-confirm-modal').classList.add('hidden');
+    }
+
+    async function confirmDeleteTask() {
+      if (!canEdit() || !pendingDeleteTaskId) return;
+      const taskId = pendingDeleteTaskId;
+      closeDeleteConfirmModal();
+
+      tasks = tasks.filter(t => t.id !== taskId);
+      if (activeDrawerTaskId === taskId) {
+        closeDrawer();
+      }
+      await persistDatabase(false);
+      renderAll();
+      showToast(`ลบงาน ${taskId} ออกจากระบบและซิงค์ลง OneDrive เรียบร้อยแล้ว`);
     }
 
     async function changeTaskStatus(newStatus) {
@@ -2467,7 +2552,6 @@
       renderAll();
 
       if (isAuthenticated()) {
-        // ยืนยันตัวตนไว้แล้วในเซสชันนี้ (เช่น กด Refresh) ➔ เชื่อมต่อโฟลเดอร์ OneDrive อัตโนมัติ
         await tryAutoReconnectOneDrive();
       }
     }
