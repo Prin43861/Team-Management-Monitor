@@ -268,7 +268,7 @@
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-slate-900">รายการติดตามงาน & Process Checkpoints</h3>
-            <p class="text-[11px] text-slate-500">คลิกที่แถวงานเพื่อเปิดดูขั้นตอนย่อย (Checkpoints), ปรับสถานะ Waiting, ลบงาน หรือดูประวัติอีเมล</p>
+            <p class="text-[11px] text-slate-500">คลิกที่แถวงานเพื่อเปิดดูขั้นตอนย่อย (Checkpoints), ปรับสถานะ Waiting หรือคลิกรูปจดหมายด้านขวาเพื่อเปิดอีเมลต้นฉบับ</p>
           </div>
 
           <!-- Filters -->
@@ -429,7 +429,8 @@
               <option value="Follow-up">Follow-up (ตามงานโรงงาน)</option>
             </select>
           </div>
-          <input id="log-subject-input" type="text" required placeholder="วางหัวข้ออีเมล หรือ ลิงก์อ้างอิงสั้นๆ..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+          <input id="log-subject-input" type="text" required placeholder="วางหัวข้ออีเมล หรือ ข้อความอ้างอิงสั้นๆ..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+          <input id="log-link-input" type="url" placeholder="(ไม่บังคับ) วางลิงก์เปิดอีเมลใน Outlook Web (https://outlook.office.com/...)" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
           <div class="flex justify-end">
             <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
               <i class="fa-solid fa-plus mr-1"></i>เพิ่มเข้า Log
@@ -1092,7 +1093,7 @@
     function buildDatabasePayload() {
       const bkk = getThailandNow();
       return {
-        version: '2.3',
+        version: '2.4',
         storage: 'OneDrive Direct File Sync (Real-Time)',
         updatedAt: bkk.toISOString(),
         updatedBy: currentEditor ? `${currentEditor.empId} (${currentEditor.name})` : 'System',
@@ -2053,6 +2054,16 @@
         const pct = Math.round((doneCount / totalCp) * 100);
         const daysLeft = getDaysDiffFromToday(task.dueDate);
 
+        // ตรวจสอบว่ามีลิงก์เปิดอีเมลต้นฉบับ (Outlook Web Deep Link) หรือไม่
+        const latestLinkedLog = [...(task.emailLogs || [])].reverse().find(l => l && l.emailLink);
+        const envelopeActionHtml = latestLinkedLog
+          ? `<a href="${escapeHtml(latestLinkedLog.emailLink)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="คลิกเพื่อเปิดอีเมลต้นฉบับใน Outlook Web" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 hover:border-sky-300 transition">
+              <i class="fa-regular fa-envelope text-sky-600"></i> ${task.emailLogs.length} <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-75"></i>
+            </a>`
+          : `<button type="button" onclick="event.stopPropagation(); openDrawer('${escapeHtml(task.id)}')" title="ดูประวัติหลักฐานอีเมล (ยังไม่มีลิงก์เปิดเมลตรง)" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+              <i class="fa-regular fa-envelope text-slate-400"></i> ${task.emailLogs.length}
+            </button>`;
+
         let statusBadge = '';
         if (task.status === 'IN_PROGRESS') {
           statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200"><i class="fa-solid fa-spinner text-[10px]"></i>กำลังทำ</span>';
@@ -2106,9 +2117,7 @@
             </td>
             <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
               <div class="inline-flex items-center justify-end gap-1.5">
-                <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
-                  <i class="fa-regular fa-envelope text-slate-400"></i> ${task.emailLogs.length}
-                </span>
+                ${envelopeActionHtml}
                 ${isEditor ? `
                   <button type="button" onclick="openDeleteConfirmModal('${escapeHtml(task.id)}', event)" title="ลบรายการงานนี้" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                     <i class="fa-regular fa-trash-can"></i>
@@ -2269,15 +2278,20 @@
         logsEl.innerHTML = `<div class="text-xs text-slate-400 bg-slate-50 p-4 rounded-xl border border-dashed border-slate-200 text-center">ยังไม่มีประวัติหลักฐานอีเมลสำหรับงานนี้</div>`;
       } else {
         logsEl.innerHTML = task.emailLogs.map(log => `
-          <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+          <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">${escapeHtml(log.rev)}</span>
               <span class="text-[10px] text-slate-400">${escapeHtml(log.timestamp)}</span>
             </div>
             <div class="text-xs font-semibold text-slate-800">${escapeHtml(log.subject)}</div>
-            <div class="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
-              <span class="truncate max-w-[65%]"><i class="fa-solid fa-flag-checkered mr-1 text-slate-400"></i>${escapeHtml(log.stage)}</span>
-              <span class="text-sky-600 font-medium">${escapeHtml(log.source)}</span>
+            <div class="flex items-center justify-between gap-2 text-[10px] text-slate-500 pt-0.5">
+              <span class="truncate"><i class="fa-solid fa-flag-checkered mr-1 text-slate-400"></i>${escapeHtml(log.stage)}</span>
+              ${log.emailLink
+                ? `<a href="${escapeHtml(log.emailLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 font-semibold shrink-0 transition">
+                    <i class="fa-solid fa-envelope-open-text"></i> เปิดอีเมลต้นฉบับ
+                  </a>`
+                : `<span class="text-sky-600 font-medium shrink-0">${escapeHtml(log.source)}</span>`
+              }
             </div>
           </div>
         `).join('');
@@ -2351,21 +2365,30 @@
       const stage = document.getElementById('log-stage-select').value;
       const rev = document.getElementById('log-rev-select').value;
       const subject = document.getElementById('log-subject-input').value.trim();
+      const emailLink = (document.getElementById('log-link-input')?.value || '').trim();
       if (!subject) return;
 
       const bkk = getThailandNow();
       const hh = String(bkk.getHours()).padStart(2, '0');
       const mm = String(bkk.getMinutes()).padStart(2, '0');
 
-      task.emailLogs.push({
+      const newLogEntry = {
         stage,
         rev,
         subject,
         timestamp: `${formatDateThai(toDateISO(bkk))} ${hh}:${mm}`,
         source: `Quick Log โดย ${currentEditor.empId}`
-      });
+      };
+      if (emailLink) {
+        newLogEntry.emailLink = emailLink;
+      }
+
+      task.emailLogs.push(newLogEntry);
 
       document.getElementById('log-subject-input').value = '';
+      if (document.getElementById('log-link-input')) {
+        document.getElementById('log-link-input').value = '';
+      }
       await persistDatabase(false);
       renderAll();
       showToast(`บันทึกหลักฐาน ${rev} ลงใน ${task.id} เรียบร้อยแล้ว`);
