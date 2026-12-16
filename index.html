@@ -240,7 +240,7 @@
               ดูทุกคน
             </button>
           </div>
-          <div class="relative flex-1 min-h-[240px]">
+          <div class="relative flex-1 min-h-[310px]">
             <canvas id="workloadChart"></canvas>
           </div>
         </div>
@@ -2006,8 +2006,21 @@
             legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter, Noto Sans Thai', size: 11 } } }
           },
           scales: {
-            x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Inter, Noto Sans Thai', size: 11 } } },
-            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+          x: {
+            stacked: true,
+            grid: { display: false },
+            ticks: {
+              autoSkip: false,
+              minRotation: 90,
+              maxRotation: 90,
+              align: 'center',
+              padding: 6,
+              font: { family: 'Inter, Noto Sans Thai', size: 11 }
+            }
+          },
+          y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+        }
+
           }
         }
       });
