@@ -36,6 +36,18 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(12deg); }
+      30% { transform: rotate(-10deg); }
+      45% { transform: rotate(8deg); }
+      60% { transform: rotate(-6deg); }
+      75% { transform: rotate(3deg); }
+    }
+    .bell-ring {
+      animation: bellRing 1.8s ease-in-out infinite;
+      transform-origin: top center;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
@@ -66,7 +78,7 @@
           </div>
         </div>
 
-        <!-- Right: Auth, OneDrive & Action Buttons -->
+        <!-- Right: Auth, OneDrive, Action Buttons & Editor Notification Bell -->
         <div class="flex flex-wrap items-center gap-2">
           <!-- RBAC Employee ID Auth Widget -->
           <div id="auth-status-bar" class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
@@ -111,6 +123,38 @@
             <i class="fa-solid fa-user-plus"></i>
             <span>เพิ่มพนักงานในทีม</span>
           </button>
+
+          <!-- Sub-task Alert Bell (Editor-Only — Far Top-Right) -->
+          <div id="notif-bell-wrapper" class="relative hidden editor-only">
+            <button id="btn-notif-bell" type="button" onclick="toggleNotifDropdown(event)" title="แจ้งเตือนเมื่อน้องในทีมเพิ่มงานย่อยใหม่" class="relative w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer">
+              <i id="notif-bell-icon" class="fa-regular fa-bell text-base"></i>
+              <span id="notif-badge-count" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm ring-2 ring-white">0</span>
+            </button>
+
+            <!-- Notification Dropdown Panel -->
+            <div id="notif-dropdown" onclick="event.stopPropagation()" class="hidden fixed sm:absolute right-4 sm:right-0 top-20 sm:top-auto sm:mt-2 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50">
+              <div class="px-4 py-3 bg-gradient-to-r from-violet-50 to-indigo-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bell text-violet-600"></i>
+                    <span>แจ้งเตือนงานย่อยจากทีม</span>
+                  </h4>
+                  <p id="notif-unread-summary" class="text-[10px] text-slate-500">ไม่มีรายการใหม่ที่ยังไม่อ่าน</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="markAllNotificationsRead()" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-[10px] font-semibold text-indigo-700 transition cursor-pointer">
+                    อ่านทั้งหมด
+                  </button>
+                  <button type="button" onclick="clearReadNotifications()" title="ซ่อนรายการที่คุณอ่านแล้ว (ไม่กระทบผู้มีสิทธิ์แก้ไขท่านอื่น)" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-[10px] font-semibold text-slate-600 hover:text-rose-600 transition cursor-pointer">
+                    ล้างที่อ่านแล้ว
+                  </button>
+                </div>
+              </div>
+              <div id="notif-list-container" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -268,14 +312,14 @@
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-slate-900">รายการติดตามงาน & Process Checkpoints</h3>
-            <p class="text-[11px] text-slate-500">คลิกที่แถวงานเพื่อเปิดดูขั้นตอนย่อย (Checkpoints), ปรับสถานะ Waiting หรือคลิกรูปจดหมายด้านขวาเพื่อเปิดอีเมลต้นฉบับ</p>
+            <p class="text-[11px] text-slate-500">คลิกที่แถวงานเพื่อเปิดดูขั้นตอนย่อย (Checkpoints), เพิ่มงานย่อยในโครงการ หรือคลิกรูปจดหมายด้านขวาเพื่อเปิดอีเมลต้นฉบับ</p>
           </div>
 
           <!-- Filters -->
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative">
               <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="filter-search" oninput="renderAll()" type="text" placeholder="ค้นหา Job ID / ชื่องาน..." class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 w-44 sm:w-52" />
+              <input id="filter-search" oninput="renderAll()" type="text" placeholder="ค้นหา Job ID / ชื่องาน / งานย่อย..." class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 w-44 sm:w-56" />
             </div>
 
             <select id="filter-status" onchange="renderAll()" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 cursor-pointer">
@@ -341,7 +385,7 @@
 
   </main>
 
-  <!-- ==================== SLIDE-OVER DRAWER: TASK DETAIL, CHECKPOINTS & EMAIL LOGS ==================== -->
+  <!-- ==================== SLIDE-OVER DRAWER: TASK DETAIL, CHECKPOINTS, SUB-TASKS & EMAIL LOGS ==================== -->
   <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden transition-opacity"></div>
   <aside id="task-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
     <!-- Drawer Header -->
@@ -364,10 +408,10 @@
 
     <!-- Drawer Body -->
     <div class="p-6 overflow-y-auto flex-1 space-y-6">
-      <!-- View-Only Notice inside Drawer -->
+      <!-- View-Only / PIC Notice inside Drawer -->
       <div id="drawer-readonly-banner" class="hidden p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-2">
-        <span><i class="fa-solid fa-lock mr-1.5 text-slate-500"></i>คุณกำลังดูในโหมดอ่านอย่างเดียว (View-Only)</span>
-        <button onclick="closeDrawer(); openAuthModal();" class="text-indigo-600 font-semibold hover:underline cursor-pointer">ยืนยันรหัสเพื่อแก้ไข</button>
+        <span id="drawer-readonly-text"><i class="fa-solid fa-lock mr-1.5 text-slate-500"></i>คุณกำลังดูในโหมดอ่านอย่างเดียว (View-Only)</span>
+        <button id="drawer-readonly-auth-btn" onclick="closeDrawer(); openAuthModal();" class="text-indigo-600 font-semibold hover:underline cursor-pointer shrink-0">ยืนยันรหัสเพื่อแก้ไข</button>
       </div>
 
       <!-- 1-Click Status Toggle -->
@@ -400,9 +444,68 @@
         </div>
       </div>
 
+      <!-- ==================== NEW: PROJECT SUB-TASKS (PIC & EDITOR) ==================== -->
+      <div id="drawer-subtasks-section" class="pt-1 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-2 mb-2.5 pt-3">
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-code-branch text-violet-600"></i>
+              <span>งานย่อยในโครงการ (Sub-tasks)</span>
+            </h4>
+            <p class="text-[11px] text-slate-500">สำหรับโครงการใหญ่ที่เข้า SEAT ครั้งเดียว — PIC สามารถเพิ่มงานย่อยพร้อมแนบลิงก์อีเมล/ไฟล์ได้</p>
+          </div>
+          <span id="drawer-subtasks-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 shrink-0">0 งานย่อย</span>
+        </div>
+
+        <div id="drawer-subtasks-list" class="space-y-2 mb-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Add Sub-task Form (Visible to Assigned PIC OR Authorized Editor) -->
+        <form id="drawer-add-subtask-form" onsubmit="handleAddSubtask(event)" class="hidden bg-violet-50/70 p-3.5 rounded-2xl border border-violet-200 space-y-2.5">
+          <div class="text-xs font-bold text-violet-900 flex items-center justify-between gap-2">
+            <span><i class="fa-solid fa-circle-plus text-violet-600 mr-1"></i>เพิ่มงานย่อยภายใต้เลข SEAT นี้</span>
+            <span class="text-[10px] font-medium text-violet-600">แจ้งเตือนกระดิ่งผู้มีสิทธิ์แก้ไขอัตโนมัติ</span>
+          </div>
+
+          <input id="subtask-title-input" type="text" required placeholder="ระบุชื่องานย่อยที่ต้องทำเพิ่ม เช่น ส่งสเปกอาคาร B, ปรับแก้ Drawing..." class="w-full px-3 py-2 text-xs bg-white border border-violet-200 rounded-xl focus:outline-none focus:border-violet-500" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-violet-800 mb-1">กำหนดส่งงานย่อย (ไม่บังคับ)</label>
+              <input id="subtask-due-input" type="date" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-200 rounded-xl focus:outline-none focus:border-violet-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-violet-800 mb-1">หมายเหตุ / ชื่อไฟล์อ้างอิง (ไม่บังคับ)</label>
+              <input id="subtask-note-input" type="text" placeholder="เช่น Quotation_Rev1.pdf" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-200 rounded-xl focus:outline-none focus:border-violet-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold text-violet-800 mb-1">ลิงก์อีเมล (Outlook Web) หรือลิงก์ไฟล์/โฟลเดอร์ (OneDrive/SharePoint)</label>
+            <input id="subtask-link-input" type="url" placeholder="https://outlook.office.com/... หรือ https://...-my.sharepoint.com/..." class="w-full px-3 py-2 text-xs bg-white border border-violet-200 rounded-xl focus:outline-none focus:border-violet-500" />
+            <p class="text-[10px] text-slate-500 mt-1">
+              <i class="fa-solid fa-circle-info text-violet-500 mr-0.5"></i>รองรับลิงก์ขึ้นต้นด้วย <span class="font-mono">https://</span> (หากเป็นไฟล์ในเครื่อง ให้อัปโหลดลง OneDrive ของทีมแล้วนำลิงก์มาวาง)
+            </p>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition cursor-pointer inline-flex items-center gap-1.5 shadow-xs">
+              <i class="fa-solid fa-plus"></i>
+              <span>เพิ่มงานย่อย &amp; ซิงค์ลง OneDrive</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Notice when viewer is NOT the PIC of this job or not logged in -->
+        <div id="drawer-subtask-readonly-note" class="hidden text-[11px] text-slate-500 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-3 text-center">
+          <i class="fa-solid fa-user-lock mr-1 text-slate-400"></i>เฉพาะ <strong>PIC เจ้าของงานนี้</strong> หรือผู้มีสิทธิ์แก้ไขเท่านั้นที่สามารถเพิ่ม/ติ๊กงานย่อยได้
+        </div>
+      </div>
+
       <!-- Multi-Email Thread / Revision Evidence Log -->
-      <div>
-        <div class="flex items-center justify-between mb-2.5">
+      <div class="pt-1 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2.5 pt-3">
           <div>
             <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">ประวัติหลักฐานอีเมล & Revision Log</h4>
             <p class="text-[11px] text-slate-500">รวมเมลโต้ตอบหลายรอบ (Inquiry / #SEND / #REG / #WAIT / #DONE / #REV) ไว้ในงานเดียว</p>
@@ -453,7 +556,7 @@
     </div>
   </aside>
 
-  <!-- ==================== MODAL: CONFIRM DELETE TASK (CUSTOM MODAL) ==================== -->
+  <!-- ==================== MODAL: CONFIRM DELETE TASK / SUB-TASK (CUSTOM MODAL) ==================== -->
   <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between">
@@ -462,8 +565,8 @@
             <i class="fa-regular fa-trash-can"></i>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-rose-950">ยืนยันการลบรายการงาน</h3>
-            <p class="text-[11px] text-rose-700">เมื่อลบแล้วระบบจะบันทึกทับลงไฟล์ OneDrive อัตโนมัติ</p>
+            <h3 id="delete-modal-title" class="text-sm sm:text-base font-bold text-rose-950">ยืนยันการลบรายการงาน</h3>
+            <p id="delete-modal-subtitle" class="text-[11px] text-rose-700">เมื่อลบแล้วระบบจะบันทึกทับลงไฟล์ OneDrive อัตโนมัติ</p>
           </div>
         </div>
         <button onclick="closeDeleteConfirmModal()" class="text-rose-700 hover:text-rose-950 cursor-pointer">
@@ -483,7 +586,7 @@
           </button>
           <button type="button" onclick="confirmDeleteTask()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-xs cursor-pointer inline-flex items-center gap-1.5">
             <i class="fa-regular fa-trash-can"></i>
-            <span>ยืนยันลบงานนี้</span>
+            <span id="delete-confirm-btn-label">ยืนยันลบงานนี้</span>
           </button>
         </div>
       </div>
@@ -586,7 +689,7 @@
             <input type="checkbox" id="reg-emp-can-edit" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
             <div class="text-xs leading-snug">
               <div class="font-semibold text-slate-800">ยืนยันการให้สิทธิ์แก้ไขข้อมูล (Grant Edit Permission)</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">หากไม่ติ๊กเครื่องหมายถูก จะเป็นการเพิ่มชื่อสมาชิกในทีมเท่านั้น (ดูหน้า Monitor และซิงค์ OneDrive ได้อย่างเดียว)</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">หากไม่ติ๊กเครื่องหมายถูก จะเป็นการเพิ่มชื่อสมาชิกในทีม (ดูหน้า Monitor, ซิงค์ OneDrive และเพิ่มงานย่อยเฉพาะงานของตัวเองได้)</div>
             </div>
           </label>
 
@@ -939,6 +1042,7 @@
     // ==================== 3. RBAC, SEAT TEMPLATES & ONEDRIVE REAL-TIME SYNC ====================
     const STORAGE_KEY_EDITORS = 'team_dashboard_employees_v4';
     const STORAGE_KEY_TASKS = 'team_dashboard_tasks_v3';
+    const STORAGE_KEY_NOTIFS = 'team_dashboard_notifications_v1';
     const STORAGE_KEY_SYNC_MS = 'team_dashboard_sync_interval_ms';
     const SESSION_KEY_AUTH_EMP = 'team_dashboard_session_emp_id_v1';
     const COMPANY_EMAIL_DOMAIN = 'mitsubishielevator.co.th';
@@ -1053,6 +1157,17 @@
       return url;
     }
 
+    function sanitizeSafeUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = String(rawUrl).trim();
+      if (!trimmed || !/^https?:\/\//i.test(trimmed)) return '';
+      return formatCompanyOutlookUrl(trimmed);
+    }
+
+    function isOutlookUrl(url) {
+      return /outlook\.(office|office365|live)\.com/i.test(String(url || ''));
+    }
+
     function getPrimaryEmailUrl(task) {
       if (!task || !Array.isArray(task.emailLogs)) return '';
       for (let i = task.emailLogs.length - 1; i >= 0; i--) {
@@ -1073,6 +1188,9 @@
       if (!Array.isArray(copy.emailLogs)) {
         copy.emailLogs = [];
       }
+      if (!Array.isArray(copy.subtasks)) {
+        copy.subtasks = [];
+      }
       return copy;
     }
 
@@ -1082,6 +1200,7 @@
     let activeView = 'overview';
     let activeDrawerTaskId = null;
     let pendingDeleteTaskId = null;
+    let pendingDeleteSubtask = null;
     let workloadChartInstance = null;
     let simulatedSyncCounter = 1;
 
@@ -1096,6 +1215,7 @@
     let syncIntervalMs = Number(localStorage.getItem(STORAGE_KEY_SYNC_MS)) || 5000;
 
     let tasks = [];
+    let notifications = [];
 
     function loadStoredEmployees() {
       try {
@@ -1118,6 +1238,9 @@
         if (Array.isArray(tasks)) {
           localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify(tasks));
         }
+        if (Array.isArray(notifications)) {
+          localStorage.setItem(STORAGE_KEY_NOTIFS, JSON.stringify(notifications));
+        }
       } catch (err) {
         console.error('Failed to save local cache:', err);
       }
@@ -1126,12 +1249,13 @@
     function buildDatabasePayload() {
       const bkk = getThailandNow();
       return {
-        version: '2.7',
+        version: '2.8',
         storage: 'OneDrive Direct File Sync (Real-Time)',
         updatedAt: bkk.toISOString(),
         updatedBy: currentEditor ? `${currentEditor.empId} (${currentEditor.name})` : 'System',
         employees: registeredEmployees,
-        tasks: tasks
+        tasks: tasks,
+        notifications: notifications
       };
     }
 
@@ -1143,15 +1267,40 @@
       return false;
     }
 
-    async function persistDatabase(showSyncToast = false) {
+    // อ่านไฟล์ OneDrive ล่าสุดก่อนเขียนทับ เพื่อลดโอกาสทับข้อมูลจาก Flow 1/4 หรือเพื่อนในทีม
+    async function refreshLatestBeforeWrite() {
+      if (!oneDriveFileHandle) return;
+      try {
+        const file = await oneDriveFileHandle.getFile();
+        const sig = `${file.lastModified}_${file.size}`;
+        if (sig !== lastLoadedFileSignature) {
+          const text = await file.text();
+          if (text && text.trim()) {
+            const parsed = JSON.parse(text);
+            if (parsed && Array.isArray(parsed.tasks)) {
+              tasks = parsed.tasks.map(normalizeTask);
+            }
+            if (parsed && Array.isArray(parsed.notifications)) {
+              notifications = parsed.notifications;
+            }
+            lastLoadedFileSignature = sig;
+          }
+        }
+      } catch (err) {
+        console.warn('Pre-write refresh skipped:', err);
+      }
+    }
+
+    async function persistDatabase(showSyncToast = false, allowAuthenticatedWrite = false) {
       saveLocalCache();
 
-      if (oneDriveFileHandle && canEdit()) {
+      const hasWriteAuth = canEdit() || (allowAuthenticatedWrite && isAuthenticated());
+      if (oneDriveFileHandle && hasWriteAuth) {
         try {
           const hasWritePerm = await ensureHandlePermission(oneDriveFileHandle, 'readwrite');
           if (!hasWritePerm) {
             showToast('กรุณากดอนุญาตสิทธิ์เขียนไฟล์ OneDrive เพื่อบันทึกทับอัตโนมัติ');
-            return;
+            return false;
           }
           const writable = await oneDriveFileHandle.createWritable();
           await writable.write(JSON.stringify(buildDatabasePayload(), null, 2));
@@ -1169,11 +1318,14 @@
           if (showSyncToast) {
             showToast(`บันทึกข้อมูลลงไฟล์ ${oneDriveFileName} บน OneDrive เรียบร้อยแล้ว`);
           }
+          return true;
         } catch (err) {
           console.error('OneDrive auto-save error:', err);
-          showToast('บันทึกในเครื่องแล้ว แต่ไม่สามารถเขียนทับไฟล์ OneDrive ได้ กรุณาเชื่อมต่อไฟล์ใหม่อีกครั้ง');
+          showToast('บันทึกในเครื่องแล้ว แต่ไม่สามารถเขียนทับไฟล์ OneDrive ได้ (ตรวจสอบสิทธิ์ Can edit ของโฟลเดอร์ทีม)');
+          return false;
         }
       }
+      return false;
     }
 
     function updateOneDriveStatusUI() {
@@ -1340,11 +1492,14 @@
       }
     }
 
-    function applyLoadedDatabase(data, sourceFileName) {
+    function applyLoadedDatabase(data, sourceFileName, isExternalUpdate = false) {
       if (!data || typeof data !== 'object') {
         showToast('รูปแบบไฟล์ฐานข้อมูลไม่ถูกต้อง กรุณาเลือกไฟล์ team_database.json');
-        return;
+        return { newUnreadNotifs: [] };
       }
+
+      const prevNotifIds = new Set(notifications.map(n => n && n.id).filter(Boolean));
+
       if (data.employees && typeof data.employees === 'object' && Object.keys(data.employees).length > 0) {
         const keys = Object.keys(data.employees);
         const isOnlyLegacyAdmin = keys.length === 1 && keys[0] === 'ADMIN001';
@@ -1363,6 +1518,14 @@
       if (Array.isArray(data.tasks)) {
         tasks = data.tasks.map(normalizeTask);
       }
+      if (Array.isArray(data.notifications)) {
+        notifications = data.notifications;
+      }
+
+      let newUnreadNotifs = [];
+      if (isExternalUpdate && canEdit()) {
+        newUnreadNotifs = notifications.filter(n => n && n.id && !prevNotifIds.has(n.id) && isNotificationVisible(n) && !isNotificationRead(n));
+      }
 
       oneDriveFileName = sourceFileName || 'team_database.json';
       const bkk = getThailandNow();
@@ -1377,6 +1540,8 @@
       updateOneDriveStatusUI();
       renderAll();
       startAutoReloadTimerIfNeeded();
+
+      return { newUnreadNotifs };
     }
 
     function startAutoReloadTimerIfNeeded() {
@@ -1515,11 +1680,16 @@
         const isUpdateFromExternal = Boolean(lastLoadedFileSignature) && sig !== lastLoadedFileSignature;
         lastLoadedFileSignature = sig;
 
-        applyLoadedDatabase(parsed, file.name);
+        const { newUnreadNotifs } = applyLoadedDatabase(parsed, file.name, isUpdateFromExternal);
         if (notify) {
           showToast(`อัปเดตข้อมูลล่าสุดจากไฟล์ ${file.name} เรียบร้อยแล้ว`);
         } else if (isUpdateFromExternal) {
-          showToast(`ตรวจพบข้อมูลใหม่จาก OneDrive — อัปเดตหน้าจออัตโนมัติแล้ว!`);
+          if (newUnreadNotifs && newUnreadNotifs.length > 0) {
+            const latest = newUnreadNotifs[0];
+            showToast(`🔔 ${latest.createdBy} เพิ่มงานย่อยใน ${latest.taskId}: ${latest.subtaskTitle}`, 'bell');
+          } else {
+            showToast(`ตรวจพบข้อมูลใหม่จาก OneDrive — อัปเดตหน้าจออัตโนมัติแล้ว!`);
+          }
         }
       } catch (err) {
         console.error('Failed to reload OneDrive file:', err);
@@ -1535,7 +1705,7 @@
         try {
           const parsed = JSON.parse(e.target.result);
           oneDriveFileHandle = null;
-          applyLoadedDatabase(parsed, file.name);
+          applyLoadedDatabase(parsed, file.name, false);
           showToast(`นำเข้าข้อมูลจากไฟล์ ${file.name} เรียบร้อยแล้ว`);
         } catch (err) {
           console.error('JSON parse error:', err);
@@ -1566,6 +1736,30 @@
 
     function canEdit() {
       return Boolean(currentEditor && currentEditor.canEdit);
+    }
+
+    function isAssignedPic(task) {
+      if (!isAuthenticated() || !task) return false;
+      const empName = String(currentEditor.name || '').trim().toLowerCase();
+      const empEmail = String(currentEditor.email || '').trim().toLowerCase();
+      const resolvedTaskPic = resolvePicName(task.pic).trim().toLowerCase();
+      const rawTaskPic = String(task.pic || '').trim().toLowerCase();
+
+      if (empName && (resolvedTaskPic === empName || rawTaskPic === empName)) return true;
+      if (empEmail && (rawTaskPic.includes(empEmail) || resolvedTaskPic.includes(empEmail))) return true;
+      return false;
+    }
+
+    function canManageSubtasks(task) {
+      return canEdit() || isAssignedPic(task);
+    }
+
+    function canDeleteSubtask(task, sub) {
+      if (canEdit()) return true;
+      if (isAssignedPic(task)) {
+        return !sub.createdByEmpId || sub.createdByEmpId === currentEditor.empId;
+      }
+      return false;
     }
 
     function getTeamMembers() {
@@ -1603,6 +1797,11 @@
         else el.classList.add('hidden');
       });
 
+      if (!isEditor) {
+        const dropdown = document.getElementById('notif-dropdown');
+        if (dropdown) dropdown.classList.add('hidden');
+      }
+
       if (authed && isEditor) {
         authBar.className = 'flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200';
         badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800';
@@ -1625,6 +1824,7 @@
 
       updateOneDriveStatusUI();
       updateScopeSwitcherUI();
+      renderNotifBell();
 
       if (activeDrawerTaskId) {
         renderDrawer(activeDrawerTaskId);
@@ -1709,7 +1909,7 @@
         const li = document.createElement('li');
         const permLabel = info.canEdit
           ? '<span class="text-emerald-700 font-semibold">แก้ไข + ซิงค์ OneDrive</span>'
-          : '<span class="text-sky-700">ดูข้อมูล + ซิงค์ OneDrive</span>';
+          : '<span class="text-sky-700">ดูข้อมูล + เพิ่มงานย่อยของตนเอง</span>';
         li.innerHTML = `<strong class="font-mono text-indigo-700">${escapeHtml(empId)}</strong> — ${escapeHtml(info.name)} <span class="text-slate-400">(${permLabel})</span>`;
         listEl.appendChild(li);
       });
@@ -1741,7 +1941,7 @@
       if (emp.canEdit) {
         showToast(`ยืนยันตัวตนสำเร็จ: ${emp.name} (${inputId}) — ปลดล็อกสิทธิ์แก้ไข & เชื่อมต่อ OneDrive แล้ว`);
       } else {
-        showToast(`ยืนยันตัวตนสำเร็จ: ${emp.name} (${inputId}) — สามารถเชื่อมต่อโฟลเดอร์ OneDrive เพื่อรับอัปเดต Real-Time ได้แล้ว`);
+        showToast(`ยืนยันตัวตนสำเร็จ: ${emp.name} (${inputId}) — สามารถเพิ่มงานย่อยเฉพาะงานของคุณและซิงค์ OneDrive ได้แล้ว`);
       }
 
       await tryAutoReconnectOneDrive();
@@ -1807,7 +2007,7 @@
                   <span class="font-semibold text-slate-800 ml-1">${escapeHtml(info.name)}</span>
                   ${info.canEdit
                     ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold">มีสิทธิ์แก้ไข</span>'
-                    : '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500">สมาชิกทีม (ดูเท่านั้น)</span>'
+                    : '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500">สมาชิกทีม (เพิ่มงานย่อยตัวเองได้)</span>'
                   }
                 </div>
                 <div class="text-[10px] text-slate-400 truncate">${escapeHtml(info.email || 'ยังไม่ได้ผูกอีเมล')}</div>
@@ -1922,19 +2122,179 @@
         if (status !== 'ALL' && t.status !== status) return false;
         if (type !== 'ALL' && t.type !== type) return false;
         if (search) {
-          const hay = `${t.id} ${t.title} ${t.pic} ${t.type}`.toLowerCase();
+          const subHay = Array.isArray(t.subtasks) ? t.subtasks.map(s => `${s.title || ''} ${s.note || ''}`).join(' ') : '';
+          const hay = `${t.id} ${t.title} ${t.pic} ${t.type} ${subHay}`.toLowerCase();
           if (!hay.includes(search)) return false;
         }
         return true;
       });
     }
 
-    // ==================== 7. MASTER RENDER FUNCTIONS ====================
+    // ==================== 7. EDITOR NOTIFICATION BELL (SUB-TASK ALERTS) ====================
+    function isNotificationVisible(n) {
+      if (!n) return false;
+      if (!currentEditor || !currentEditor.empId) return false;
+      return !Array.isArray(n.dismissedBy) || !n.dismissedBy.includes(currentEditor.empId);
+    }
+
+    function isNotificationRead(n) {
+      if (!n) return true;
+      if (Array.isArray(n.readBy) && currentEditor && currentEditor.empId) {
+        return n.readBy.includes(currentEditor.empId);
+      }
+      return Boolean(n.read);
+    }
+
+    function renderNotifBell() {
+      const badge = document.getElementById('notif-badge-count');
+      const bellIcon = document.getElementById('notif-bell-icon');
+      const summaryEl = document.getElementById('notif-unread-summary');
+      const listEl = document.getElementById('notif-list-container');
+      if (!badge || !bellIcon || !summaryEl || !listEl) return;
+
+      if (!canEdit()) {
+        badge.classList.add('hidden');
+        return;
+      }
+
+      const visibleNotifs = notifications.filter(isNotificationVisible);
+      const unreadCount = visibleNotifs.filter(n => !isNotificationRead(n)).length;
+
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+        badge.classList.remove('hidden');
+        bellIcon.className = 'fa-solid fa-bell text-base text-rose-600 bell-ring';
+        summaryEl.textContent = `มีงานย่อยใหม่ ${unreadCount} รายการที่ยังไม่ได้เปิดอ่าน`;
+      } else {
+        badge.classList.add('hidden');
+        bellIcon.className = 'fa-regular fa-bell text-base text-slate-600';
+        summaryEl.textContent = visibleNotifs.length > 0 ? 'อ่านครบทุกรายการแล้ว' : 'ยังไม่มีแจ้งเตือนงานย่อยใหม่';
+      }
+
+      if (visibleNotifs.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-400">
+            <i class="fa-regular fa-bell-slash text-2xl text-slate-300 mb-2 block"></i>
+            ยังไม่มีแจ้งเตือนงานย่อยจากสมาชิกในทีม
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = visibleNotifs.map(n => {
+        const unread = !isNotificationRead(n);
+        const safeUrl = sanitizeSafeUrl(n.subtaskLink);
+        return `
+          <div onclick="handleNotifClick('${escapeHtml(n.id)}')" class="p-3.5 transition cursor-pointer flex items-start gap-2.5 ${unread ? 'bg-violet-50/70 hover:bg-violet-100/70' : 'bg-white hover:bg-slate-50'}">
+            <div class="mt-1 shrink-0">
+              ${unread
+                ? '<span class="w-2.5 h-2.5 rounded-full bg-rose-500 block ring-2 ring-rose-200"></span>'
+                : '<span class="w-2 h-2 rounded-full bg-slate-300 block ml-0.5 mt-0.5"></span>'
+              }
+            </div>
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 truncate">${escapeHtml(n.taskId || '-')}</span>
+                <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(n.timestamp || '')}</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-800 leading-snug">
+                ${escapeHtml(n.createdBy || 'สมาชิกทีม')} <span class="font-normal text-slate-600">เพิ่มงานย่อย:</span>
+              </div>
+              <div class="text-xs font-bold text-violet-800 line-clamp-2">${escapeHtml(n.subtaskTitle || '-')}</div>
+              <div class="flex items-center justify-between gap-2 pt-0.5 text-[10px] text-slate-500">
+                <span class="truncate">${escapeHtml(n.taskTitle || '')}</span>
+                ${safeUrl ? '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-semibold shrink-0"><i class="fa-solid fa-paperclip text-[9px]"></i>มีลิงก์แนบ</span>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleNotifDropdown(evt) {
+      if (evt) evt.stopPropagation();
+      if (!canEdit()) return;
+      const dropdown = document.getElementById('notif-dropdown');
+      if (!dropdown) return;
+      dropdown.classList.toggle('hidden');
+      if (!dropdown.classList.contains('hidden')) {
+        renderNotifBell();
+      }
+    }
+
+    async function handleNotifClick(notifId) {
+      if (!canEdit()) return;
+      const notif = notifications.find(n => n && n.id === notifId);
+      if (!notif) return;
+
+      if (!Array.isArray(notif.readBy)) notif.readBy = [];
+      if (!notif.readBy.includes(currentEditor.empId)) {
+        notif.readBy.push(currentEditor.empId);
+      }
+
+      const dropdown = document.getElementById('notif-dropdown');
+      if (dropdown) dropdown.classList.add('hidden');
+
+      await persistDatabase(false);
+      renderNotifBell();
+
+      const targetExists = tasks.some(t => t.id === notif.taskId);
+      if (targetExists) {
+        openDrawer(notif.taskId);
+        setTimeout(() => {
+          const sec = document.getElementById('drawer-subtasks-section');
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 180);
+      } else {
+        showToast(`ไม่พบงาน ${notif.taskId} ในตารางแล้ว (อาจถูกลบหรือปิดงานไปแล้ว)`);
+      }
+    }
+
+    async function markAllNotificationsRead() {
+      if (!canEdit()) return;
+      let changed = false;
+      notifications.forEach(n => {
+        if (!n || !isNotificationVisible(n)) return;
+        if (!Array.isArray(n.readBy)) n.readBy = [];
+        if (!n.readBy.includes(currentEditor.empId)) {
+          n.readBy.push(currentEditor.empId);
+          changed = true;
+        }
+      });
+      if (changed) {
+        await persistDatabase(false);
+        renderNotifBell();
+        showToast('ทำเครื่องหมายอ่านแจ้งเตือนทั้งหมดเรียบร้อยแล้ว');
+      }
+    }
+
+    async function clearReadNotifications() {
+      if (!canEdit()) return;
+      let changed = false;
+      notifications.forEach(n => {
+        if (!n || !isNotificationVisible(n) || !isNotificationRead(n)) return;
+        if (!Array.isArray(n.dismissedBy)) n.dismissedBy = [];
+        if (!n.dismissedBy.includes(currentEditor.empId)) {
+          n.dismissedBy.push(currentEditor.empId);
+          changed = true;
+        }
+      });
+      if (changed) {
+        await persistDatabase(false);
+        renderNotifBell();
+        showToast('ซ่อนรายการแจ้งเตือนที่คุณอ่านแล้วเรียบร้อยครับ');
+      } else {
+        showToast('ไม่มีรายการที่อ่านแล้วให้ล้าง (กด "อ่านทั้งหมด" ก่อนได้ครับ)');
+      }
+    }
+
+    // ==================== 8. MASTER RENDER FUNCTIONS ====================
     function renderAll() {
       renderKPIs();
       renderTeamCapacity();
       renderWorkloadChart();
       renderTaskTable();
+      renderNotifBell();
       if (activeView === 'timeline') renderTimeline();
       if (activeDrawerTaskId) renderDrawer(activeDrawerTaskId);
     }
@@ -2081,6 +2441,8 @@
         const doneCount = task.checkpoints.filter(c => c.done).length;
         const totalCp = task.checkpoints.length || 1;
         const pct = Math.round((doneCount / totalCp) * 100);
+        const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+        const subDone = subtasks.filter(s => s && s.done).length;
         const daysLeft = getDaysDiffFromToday(task.dueDate);
         const primaryEmailUrl = getPrimaryEmailUrl(task);
 
@@ -2108,6 +2470,12 @@
           dueBadge = `<span class="text-[11px] text-slate-500">เหลือ ${daysLeft} วัน</span>`;
         }
 
+        const subtaskBadgeHtml = subtasks.length > 0
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200 font-semibold text-[10px]">
+               <i class="fa-solid fa-code-branch text-[9px]"></i>งานย่อย ${subDone}/${subtasks.length}
+             </span>`
+          : '';
+
         const emailActionHtml = primaryEmailUrl
           ? `<a href="${escapeHtml(primaryEmailUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="คลิกเพื่อเปิดอีเมลล่าสุดใน Outlook Web (บริษัท)" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 hover:border-sky-300 transition">
                <i class="fa-regular fa-envelope"></i> ${task.emailLogs.length} <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
@@ -2124,7 +2492,10 @@
             </td>
             <td class="py-3.5 px-4 align-middle max-w-xs">
               <div class="font-semibold text-slate-900 text-xs sm:text-sm line-clamp-1">${escapeHtml(task.title)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">เริ่ม: ${formatDateThai(task.startDate)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                <span class="text-[11px] text-slate-400">เริ่ม: ${formatDateThai(task.startDate)}</span>
+                ${subtaskBadgeHtml}
+              </div>
             </td>
             <td class="py-3.5 px-4 align-middle whitespace-nowrap">
               <span class="text-xs font-medium text-slate-700">${escapeHtml(task.pic)}</span>
@@ -2236,7 +2607,7 @@
       container.innerHTML = html;
     }
 
-    // ==================== 8. DRAWER INTERACTIONS & CUSTOM DELETE MODAL ====================
+    // ==================== 9. DRAWER INTERACTIONS, SUB-TASKS CRUD & CUSTOM DELETE MODAL ====================
     function openDrawer(taskId) {
       activeDrawerTaskId = taskId;
       renderDrawer(taskId);
@@ -2255,6 +2626,9 @@
       if (!task) return;
 
       const isEditor = canEdit();
+      const isPicOwner = isAssignedPic(task);
+      const allowSubtaskManage = canManageSubtasks(task);
+
       document.getElementById('drawer-job-id').textContent = task.id;
       document.getElementById('drawer-job-type').textContent = task.type;
       document.getElementById('drawer-title').textContent = task.title;
@@ -2262,14 +2636,25 @@
       document.getElementById('drawer-due').textContent = formatDateThai(task.dueDate);
 
       const roBanner = document.getElementById('drawer-readonly-banner');
+      const roText = document.getElementById('drawer-readonly-text');
+      const roBtn = document.getElementById('drawer-readonly-auth-btn');
       const addLogForm = document.getElementById('drawer-add-log-form');
       const deleteSection = document.getElementById('drawer-delete-section');
+
       if (isEditor) {
         roBanner.classList.add('hidden');
         addLogForm.classList.remove('hidden');
         if (deleteSection) deleteSection.classList.remove('hidden');
+      } else if (isPicOwner) {
+        roBanner.className = 'p-3 rounded-xl bg-violet-50 border border-violet-200 text-xs text-violet-800 flex items-center justify-between gap-2';
+        roText.innerHTML = `<i class="fa-solid fa-code-branch mr-1.5 text-violet-600"></i>คุณเป็น PIC เจ้าของงานนี้ — สามารถเพิ่ม/ติ๊กงานย่อยและแนบลิงก์อีเมล/ไฟล์ด้านล่างได้`;
+        roBtn.classList.add('hidden');
+        addLogForm.classList.add('hidden');
+        if (deleteSection) deleteSection.classList.add('hidden');
       } else {
-        roBanner.classList.remove('hidden');
+        roBanner.className = 'p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-2';
+        roText.innerHTML = `<i class="fa-solid fa-lock mr-1.5 text-slate-500"></i>คุณกำลังดูในโหมดอ่านอย่างเดียว (View-Only)`;
+        roBtn.classList.remove('hidden');
         addLogForm.classList.add('hidden');
         if (deleteSection) deleteSection.classList.add('hidden');
       }
@@ -2317,6 +2702,64 @@
         `;
       }).join('');
 
+      // Render Sub-tasks Section
+      const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+      const subDoneCount = subtasks.filter(s => s && s.done).length;
+      document.getElementById('drawer-subtasks-count').textContent = subtasks.length > 0
+        ? `เสร็จ ${subDoneCount}/${subtasks.length} งานย่อย`
+        : '0 งานย่อย';
+
+      const subtasksListEl = document.getElementById('drawer-subtasks-list');
+      if (subtasks.length === 0) {
+        subtasksListEl.innerHTML = `<div class="text-xs text-slate-400 bg-slate-50 p-3.5 rounded-xl border border-dashed border-slate-200 text-center">ยังไม่มีงานย่อยเพิ่มเติมภายใต้เลข SEAT นี้</div>`;
+      } else {
+        subtasksListEl.innerHTML = subtasks.map(sub => {
+          const safeLink = sanitizeSafeUrl(sub.evidenceLink);
+          const linkIsMail = isOutlookUrl(safeLink);
+          const allowDel = canDeleteSubtask(task, sub);
+          return `
+            <div class="flex items-start justify-between gap-2.5 p-3 rounded-xl border transition ${sub.done ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-violet-100 shadow-2xs'}">
+              <label class="flex items-start gap-2.5 flex-1 min-w-0 ${allowSubtaskManage ? 'cursor-pointer' : 'opacity-85'}">
+                <input type="checkbox" ${sub.done ? 'checked' : ''} ${allowSubtaskManage ? '' : 'disabled'} onchange="toggleSubtask('${escapeHtml(task.id)}', '${escapeHtml(sub.id)}')" class="mt-0.5 w-4 h-4 rounded text-violet-600 focus:ring-violet-500 shrink-0" />
+                <div class="min-w-0 space-y-1">
+                  <div class="text-xs font-semibold ${sub.done ? 'line-through text-slate-400' : 'text-slate-800'} leading-snug">${escapeHtml(sub.title)}</div>
+                  ${sub.note ? `<div class="text-[11px] text-slate-600"><i class="fa-regular fa-note-sticky mr-1 text-slate-400"></i>${escapeHtml(sub.note)}</div>` : ''}
+                  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-slate-400">
+                    ${sub.dueDate ? `<span class="text-amber-700 font-medium"><i class="fa-regular fa-calendar mr-1"></i>Due: ${formatDateThai(sub.dueDate)}</span>` : ''}
+                    <span><i class="fa-regular fa-user mr-1"></i>เพิ่มโดย ${escapeHtml(sub.createdBy || '-')}</span>
+                    ${sub.createdAt ? `<span>${escapeHtml(sub.createdAt)}</span>` : ''}
+                  </div>
+                </div>
+              </label>
+              <div class="flex items-center gap-1 shrink-0">
+                ${safeLink
+                  ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${linkIsMail ? 'เปิดอีเมลใน Outlook Web (บริษัท)' : 'เปิดไฟล์/ลิงก์หลักฐาน'}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 text-[10px] font-semibold transition">
+                       <i class="${linkIsMail ? 'fa-regular fa-envelope' : 'fa-solid fa-paperclip'}"></i> ${linkIsMail ? 'เปิดเมล' : 'เปิดไฟล์'} <i class="fa-solid fa-arrow-up-right-from-square text-[8px]"></i>
+                     </a>`
+                  : ''
+                }
+                ${allowDel
+                  ? `<button type="button" onclick="openDeleteSubtaskModal('${escapeHtml(task.id)}', '${escapeHtml(sub.id)}', event)" title="ลบงานย่อยนี้" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                       <i class="fa-regular fa-trash-can text-xs"></i>
+                     </button>`
+                  : ''
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const addSubtaskForm = document.getElementById('drawer-add-subtask-form');
+      const roSubtaskNote = document.getElementById('drawer-subtask-readonly-note');
+      if (allowSubtaskManage) {
+        addSubtaskForm.classList.remove('hidden');
+        roSubtaskNote.classList.add('hidden');
+      } else {
+        addSubtaskForm.classList.add('hidden');
+        roSubtaskNote.classList.remove('hidden');
+      }
+
       const stageSelect = document.getElementById('log-stage-select');
       stageSelect.innerHTML = task.checkpoints.map(cp => `<option value="${escapeHtml(cp.name)}">${escapeHtml(cp.name)}</option>`).join('');
 
@@ -2348,6 +2791,110 @@
       }
     }
 
+    async function handleAddSubtask(e) {
+      e.preventDefault();
+      const targetTaskId = activeDrawerTaskId;
+      if (!targetTaskId) return;
+
+      const titleInput = document.getElementById('subtask-title-input');
+      const dueInput = document.getElementById('subtask-due-input');
+      const noteInput = document.getElementById('subtask-note-input');
+      const linkInput = document.getElementById('subtask-link-input');
+
+      const title = (titleInput?.value || '').trim();
+      const dueDate = (dueInput?.value || '').trim();
+      const note = (noteInput?.value || '').trim();
+      const rawLink = (linkInput?.value || '').trim();
+
+      if (!title) return;
+      if (rawLink && !/^https?:\/\//i.test(rawLink)) {
+        showToast('กรุณากรอกลิงก์ที่ขึ้นต้นด้วย http:// หรือ https:// เท่านั้น');
+        return;
+      }
+
+      await refreshLatestBeforeWrite();
+      const task = tasks.find(t => t.id === targetTaskId);
+      if (!task) {
+        showToast('ไม่พบรายการงานหลัก กรุณารีเฟรชข้อมูลล่าสุด');
+        return;
+      }
+      if (!canManageSubtasks(task)) {
+        showToast('เฉพาะ PIC เจ้าของงานนี้หรือผู้มีสิทธิ์แก้ไขเท่านั้นที่สามารถเพิ่มงานย่อยได้');
+        return;
+      }
+
+      if (!Array.isArray(task.subtasks)) task.subtasks = [];
+
+      const bkk = getThailandNow();
+      const hh = String(bkk.getHours()).padStart(2, '0');
+      const mm = String(bkk.getMinutes()).padStart(2, '0');
+      const timestamp = `${formatDateThai(toDateISO(bkk))} ${hh}:${mm}`;
+      const subtaskId = `SUB-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
+      const evidenceLink = sanitizeSafeUrl(rawLink);
+
+      const newSubtask = {
+        id: subtaskId,
+        title,
+        dueDate,
+        note,
+        evidenceLink,
+        done: false,
+        createdBy: currentEditor.name,
+        createdByEmpId: currentEditor.empId,
+        createdAt: timestamp,
+        createdAtISO: bkk.toISOString()
+      };
+
+      task.subtasks.push(newSubtask);
+
+      // สร้างรายการแจ้งเตือนกระดิ่งสำหรับผู้มีสิทธิ์แก้ไขทุกคน (หากคนเพิ่มเป็น Editor เอง ให้ mark read เฉพาะตัวเองไว้แล้ว)
+      const newNotif = {
+        id: `NOTIF-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`,
+        type: 'SUBTASK_ADDED',
+        taskId: task.id,
+        taskTitle: task.title,
+        subtaskId: subtaskId,
+        subtaskTitle: title,
+        subtaskLink: evidenceLink,
+        createdBy: currentEditor.name,
+        createdByEmpId: currentEditor.empId,
+        timestamp,
+        createdAtISO: bkk.toISOString(),
+        readBy: canEdit() ? [currentEditor.empId] : [],
+        dismissedBy: []
+      };
+      notifications.unshift(newNotif);
+      if (notifications.length > 100) {
+        notifications = notifications.slice(0, 100);
+      }
+
+      titleInput.value = '';
+      if (dueInput) dueInput.value = '';
+      if (noteInput) noteInput.value = '';
+      if (linkInput) linkInput.value = '';
+
+      const synced = await persistDatabase(false, true);
+      renderAll();
+
+      if (synced) {
+        showToast(`เพิ่มงานย่อย "${title}" ลงใน ${task.id} และส่งแจ้งเตือนกระดิ่งเรียบร้อยแล้ว`);
+      } else {
+        showToast(`เพิ่มงานย่อย "${title}" ลงในเครื่องแล้ว (เชื่อมต่อ OneDrive เพื่อซิงค์และแจ้งเตือนผู้มีสิทธิ์แก้ไข)`);
+      }
+    }
+
+    async function toggleSubtask(taskId, subtaskId) {
+      await refreshLatestBeforeWrite();
+      const task = tasks.find(t => t.id === taskId);
+      if (!task || !canManageSubtasks(task)) return;
+      const sub = (task.subtasks || []).find(s => s && s.id === subtaskId);
+      if (!sub) return;
+
+      sub.done = !sub.done;
+      await persistDatabase(false, true);
+      renderAll();
+    }
+
     function openDeleteConfirmModal(taskId, evt) {
       if (evt) evt.stopPropagation();
       if (!canEdit()) {
@@ -2357,22 +2904,65 @@
       const target = tasks.find(t => t.id === taskId);
       if (!target) return;
 
+      pendingDeleteSubtask = null;
       pendingDeleteTaskId = taskId;
+      document.getElementById('delete-modal-title').textContent = 'ยืนยันการลบรายการงาน';
+      document.getElementById('delete-modal-subtitle').textContent = 'เมื่อลบแล้วระบบจะบันทึกทับลงไฟล์ OneDrive อัตโนมัติ';
+      document.getElementById('delete-confirm-btn-label').textContent = 'ยืนยันลบงานนี้';
       document.getElementById('delete-target-id').textContent = target.id;
       document.getElementById('delete-target-title').textContent = target.title;
       document.getElementById('delete-confirm-modal').classList.remove('hidden');
     }
 
+    function openDeleteSubtaskModal(taskId, subtaskId, evt) {
+      if (evt) evt.stopPropagation();
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const sub = (task.subtasks || []).find(s => s && s.id === subtaskId);
+      if (!sub) return;
+      if (!canDeleteSubtask(task, sub)) {
+        showToast('คุณไม่มีสิทธิ์ลบงานย่อยรายการนี้');
+        return;
+      }
+
+      pendingDeleteTaskId = null;
+      pendingDeleteSubtask = { taskId, subtaskId, title: sub.title, jobId: task.id };
+      document.getElementById('delete-modal-title').textContent = 'ยืนยันการลบงานย่อย';
+      document.getElementById('delete-modal-subtitle').textContent = 'ลบเฉพาะงานย่อยนี้ โดยงานหลัก SEAT ยังคงอยู่ปกติ';
+      document.getElementById('delete-confirm-btn-label').textContent = 'ยืนยันลบงานย่อย';
+      document.getElementById('delete-target-id').textContent = `${task.id} • Sub-task`;
+      document.getElementById('delete-target-title').textContent = sub.title;
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+    }
+
     function closeDeleteConfirmModal() {
       pendingDeleteTaskId = null;
+      pendingDeleteSubtask = null;
       document.getElementById('delete-confirm-modal').classList.add('hidden');
     }
 
     async function confirmDeleteTask() {
+      if (pendingDeleteSubtask) {
+        const { taskId, subtaskId, title } = pendingDeleteSubtask;
+        closeDeleteConfirmModal();
+        await refreshLatestBeforeWrite();
+        const task = tasks.find(t => t.id === taskId);
+        if (!task) return;
+        const sub = (task.subtasks || []).find(s => s && s.id === subtaskId);
+        if (!sub || !canDeleteSubtask(task, sub)) return;
+
+        task.subtasks = (task.subtasks || []).filter(s => s && s.id !== subtaskId);
+        await persistDatabase(false, true);
+        renderAll();
+        showToast(`ลบงานย่อย "${title}" ออกจาก ${taskId} เรียบร้อยแล้ว`);
+        return;
+      }
+
       if (!canEdit() || !pendingDeleteTaskId) return;
       const taskId = pendingDeleteTaskId;
       closeDeleteConfirmModal();
 
+      await refreshLatestBeforeWrite();
       tasks = tasks.filter(t => t.id !== taskId);
       if (activeDrawerTaskId === taskId) {
         closeDrawer();
@@ -2440,7 +3030,7 @@
       showToast(`บันทึกหลักฐาน ${rev} ลงใน ${task.id} เรียบร้อยแล้ว`);
     }
 
-    // ==================== 9. OUTLOOK AUTO-SYNC SIMULATION & MODALS ====================
+    // ==================== 10. OUTLOOK AUTO-SYNC SIMULATION & MODALS ====================
     async function simulateOutlookSync() {
       if (!canEdit()) return;
       const year = getThailandNow().getFullYear();
@@ -2463,6 +3053,7 @@
         status: 'IN_PROGRESS',
         waitingNote: '',
         checkpoints: getCheckpointsForType(sampleType),
+        subtasks: [],
         emailLogs: [
           {
             stage: `รับงานจากอีเมล SEAT (${sampleType})`,
@@ -2513,6 +3104,7 @@
         status: 'IN_PROGRESS',
         waitingNote: '',
         checkpoints: getCheckpointsForType(type),
+        subtasks: [],
         emailLogs: []
       };
 
@@ -2523,7 +3115,7 @@
       showToast(`สร้างงาน ${id} (${type}) และแตก Process Checkpoints อัตโนมัติแล้ว`);
     }
 
-    // ==================== 10. EOD SEAT CLOSING MODAL ====================
+    // ==================== 11. EOD SEAT CLOSING MODAL ====================
     function openEodModal() {
       const pending = tasks.filter(t => t.status === 'PENDING_CLOSE');
       const listEl = document.getElementById('eod-list-container');
@@ -2581,7 +3173,7 @@
       }
     }
 
-    // ==================== 11. UTILITIES & INIT ====================
+    // ==================== 12. UTILITIES & INIT ====================
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -2591,18 +3183,33 @@
         .replace(/'/g, '&#39;');
     }
 
-    function showToast(message) {
+    function showToast(message, variant = 'default') {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const toast = document.createElement('div');
-      toast.className = 'pointer-events-auto bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 max-w-sm';
-      toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${escapeHtml(message)}</span>`;
+      const isBell = variant === 'bell';
+      toast.className = isBell
+        ? 'pointer-events-auto bg-violet-950 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl border border-violet-500 flex items-center gap-2.5 max-w-sm'
+        : 'pointer-events-auto bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 max-w-sm';
+      const iconHtml = isBell
+        ? '<i class="fa-solid fa-bell text-amber-300 bell-ring"></i>'
+        : '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+      toast.innerHTML = `${iconHtml}<span>${escapeHtml(message)}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
         toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
         setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      }, isBell ? 5500 : 3200);
     }
+
+    // ปิด Dropdown กระดิ่งแจ้งเตือนเมื่อคลิกนอกกรอบ
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('notif-bell-wrapper');
+      const dropdown = document.getElementById('notif-dropdown');
+      if (wrapper && dropdown && !dropdown.classList.contains('hidden') && !wrapper.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
 
     async function init() {
       updateRealTimeClock();
@@ -2618,6 +3225,18 @@
         }
       } catch (err) {
         console.error('Failed to load cached tasks:', err);
+      }
+
+      try {
+        const savedNotifs = localStorage.getItem(STORAGE_KEY_NOTIFS);
+        if (savedNotifs) {
+          const parsedNotifs = JSON.parse(savedNotifs);
+          if (Array.isArray(parsedNotifs)) {
+            notifications = parsedNotifs;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load cached notifications:', err);
       }
 
       // กู้คืนสถานะการยืนยันรหัสพนักงานจาก sessionStorage (รีเฟรชหน้าจอไม่หลุด แต่ปิดเบราว์เซอร์จะถูกล้างอัตโนมัติ)
