@@ -177,7 +177,7 @@
                 <div>
                   <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
                     <i class="fa-solid fa-bell text-violet-600"></i>
-                    <span>แจ้งเตือนงานย่อยจากทีม</span>
+                    <span>แจ้งเตือนงานย่อย</span>
                   </h4>
                   <p id="notif-unread-summary" class="text-[10px] text-slate-500">ไม่มีรายการใหม่ที่ยังไม่อ่าน</p>
                 </div>
@@ -243,7 +243,7 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium text-slate-500">ใกล้กำหนด/เกิน Due date</p>
+          <p class="text-xs font-medium text-slate-500">ใกล้ถึงกำหนด/เกิน Due date</p>
           <h2 id="kpi-urgent" class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1">0</h2>
           <p class="text-[11px] text-slate-400 mt-0.5">เหลือ ≤ 2 วัน หรือเกิน Due Date</p>
         </div>
@@ -280,14 +280,14 @@
       <div class="flex flex-wrap items-center gap-2.5">
         <div class="inline-flex flex-wrap bg-slate-200/70 p-1 rounded-xl w-fit gap-0.5">
           <button id="tab-btn-overview" onclick="switchView('overview')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer">
-            <i class="fa-solid fa-chart-column mr-1.5"></i>ภาพรวมภาระงาน & รายการงาน
+            <i class="fa-solid fa-chart-column mr-1.5"></i>ภาพรวม Workload
           </button>
           <button id="tab-btn-timeline" onclick="switchView('timeline')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-            <i class="fa-solid fa-bars-staggered mr-1.5"></i>ไทม์ไลน์กำหนดส่ง
+            <i class="fa-solid fa-bars-staggered mr-1.5"></i>ตารางกำหนดส่ง
           </button>
           <button id="tab-btn-results" onclick="switchView('results')" class="hidden editor-only px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer inline-flex items-center gap-1.5">
             <i class="fa-solid fa-chart-pie text-emerald-600"></i>
-            <span>สรุปผล (Results)</span>
+            <span>Results</span>
             <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Editor</span>
           </button>
         </div>
@@ -322,8 +322,8 @@
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">สัดส่วนภาระงานรายบุคคล</h3>
-              <p id="chart-subtitle" class="text-[11px] text-slate-500">แสดงภาพรวมสมาชิกทุกคน (คลิกชื่อด้านขวาเพื่อดูเฉพาะบุคคล)</p>
+              <h3 class="text-sm font-bold text-slate-900">สัดส่วนภาระงาน</h3>
+              <p id="chart-subtitle" class="text-[11px] text-slate-500">แสดงภาพรวมทุกคน (คลิกชื่อด้านขวาเพื่อดูเฉพาะบุคคล)</p>
             </div>
             <button id="btn-reset-chart" onclick="selectTeamMember(null)" class="hidden text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
               ดูทุกคน
@@ -457,12 +457,16 @@
               </span>
             </div>
             <p class="text-xs text-slate-500 mt-1">
-              รวมงานที่ดำเนินการอยู่ (<span class="font-mono">tasks</span>) และงานที่ปิดจบใน SEAT แล้ว (<span class="font-mono">closedTasks</span>) เพื่อใช้ติดตามทีมและนำเสนอผู้จัดการ
+              เก็บครบทั้งงานที่ดำเนินการอยู่ (<span class="font-mono">tasks</span>) และงานที่ปิดจบใน SEAT แล้ว (<span class="font-mono">closedTasks</span>) เลือกดูตาม <strong>วัน / เดือน / ปี</strong> เพื่อเช็กจำนวนงานที่ PIC เคยได้รับมอบหมายได้ทันที
             </p>
           </div>
 
           <!-- Action Buttons -->
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openAddClosedTaskModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition cursor-pointer">
+              <i class="fa-solid fa-box-archive"></i>
+              <span>+ บันทึกงานปิดใน SEAT ย้อนหลัง</span>
+            </button>
             <button type="button" onclick="toggleResultsWeightPanel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-violet-50 text-violet-800 border border-violet-200 hover:bg-violet-100 transition cursor-pointer">
               <i class="fa-solid fa-sliders"></i>
               <span>ตั้งค่าน้ำหนักงาน (W00–W09)</span>
@@ -478,38 +482,103 @@
           </div>
         </div>
 
-        <!-- Filters Row -->
-        <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-100">
-          <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-            <i class="fa-regular fa-calendar-days text-indigo-600"></i>
-            <span>ช่วงเวลา (งวดผลงาน):</span>
-          </div>
-          <select id="results-period" onchange="onResultsPeriodChange()" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 cursor-pointer font-medium">
-            <option value="ALL">ข้อมูลทั้งหมด (All Time)</option>
-            <option value="THIS_MONTH">เดือนนี้ (This Month)</option>
-            <option value="LAST_MONTH">เดือนที่ผ่านมา (Last Month)</option>
-            <option value="LAST_90">90 วันล่าสุด</option>
-            <option value="THIS_YEAR">ปีนี้ (Year to Date)</option>
-            <option value="CUSTOM">กำหนดช่วงวันที่เอง</option>
-          </select>
+        <!-- Filters Row 1: Date Basis + Period + Day/Month/Year Picker + PIC Filter -->
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Date Basis Selector -->
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+              <i class="fa-solid fa-crosshairs text-sky-600"></i>
+              <span>อ้างอิงวันที่:</span>
+            </div>
+            <select id="results-date-basis" onchange="renderResults()" class="px-3 py-1.5 text-xs bg-sky-50 border border-sky-200 text-sky-900 rounded-xl focus:outline-none focus:border-sky-500 cursor-pointer font-semibold">
+              <option value="ASSIGNED" selected>วันที่ได้รับมอบหมาย (Assigned Date)</option>
+              <option value="CLOSED">วันที่ปิดจบใน SEAT (Closed Date)</option>
+            </select>
 
-          <div id="results-custom-dates" class="hidden flex items-center gap-1.5">
-            <input type="date" id="results-date-start" onchange="renderResults()" class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+            <!-- Period Mode Selector -->
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 sm:ml-1">
+              <i class="fa-regular fa-calendar-days text-indigo-600"></i>
+              <span>ช่วงเวลา:</span>
+            </div>
+            <select id="results-period" onchange="onResultsPeriodChange()" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 cursor-pointer font-medium">
+              <option value="ALL">ข้อมูลทั้งหมด (All Time)</option>
+              <option value="DMY" selected>เลือกตาม วัน / เดือน / ปี</option>
+              <option value="THIS_MONTH">เดือนนี้ (This Month)</option>
+              <option value="LAST_MONTH">เดือนที่ผ่านมา (Last Month)</option>
+              <option value="LAST_90">90 วันล่าสุด</option>
+              <option value="THIS_YEAR">ปีนี้ (Year to Date)</option>
+              <option value="CUSTOM">กำหนดช่วงวันที่เอง (ตั้งแต่ – ถึง)</option>
+            </select>
+
+            <!-- PIC Filter -->
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 sm:ml-1">
+              <i class="fa-regular fa-user text-indigo-600"></i>
+              <span>กรอง PIC:</span>
+            </div>
+            <select id="results-filter-pic" onchange="renderResults()" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 cursor-pointer font-medium">
+              <option value="ALL">สมาชิกทุกคน (All Team)</option>
+            </select>
+
+            <span id="results-period-badge" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-medium border border-indigo-100 ml-auto">
+              กำลังแสดงข้อมูลทั้งหมด
+            </span>
+          </div>
+
+          <!-- Dynamic Sub-Row: Day / Month / Year Dropdowns -->
+          <div id="results-dmy-picker" class="flex flex-wrap items-center gap-2 bg-indigo-50/70 px-3.5 py-2.5 rounded-xl border border-indigo-100">
+            <span class="text-[11px] font-bold text-indigo-900 inline-flex items-center gap-1.5 mr-1">
+              <i class="fa-solid fa-calendar-check text-indigo-600"></i>
+              <span>ระบุ วัน / เดือน / ปี:</span>
+            </span>
+
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700">
+              <span class="font-semibold text-[11px] text-slate-500">วัน</span>
+              <select id="results-dmy-day" onchange="renderResults()" class="px-2.5 py-1 text-xs bg-white border border-indigo-200 rounded-lg focus:outline-none focus:border-indigo-500 cursor-pointer font-medium">
+                <option value="ALL">ทุกวัน</option>
+              </select>
+            </label>
+
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700">
+              <span class="font-semibold text-[11px] text-slate-500">เดือน</span>
+              <select id="results-dmy-month" onchange="onResultsDmyYearMonthChange()" class="px-2.5 py-1 text-xs bg-white border border-indigo-200 rounded-lg focus:outline-none focus:border-indigo-500 cursor-pointer font-medium">
+                <option value="ALL">ทุกเดือน</option>
+                <option value="1">มกราคม (ม.ค.)</option>
+                <option value="2">กุมภาพันธ์ (ก.พ.)</option>
+                <option value="3">มีนาคม (มี.ค.)</option>
+                <option value="4">เมษายน (เม.ย.)</option>
+                <option value="5">พฤษภาคม (พ.ค.)</option>
+                <option value="6">มิถุนายน (มิ.ย.)</option>
+                <option value="7">กรกฎาคม (ก.ค.)</option>
+                <option value="8">สิงหาคม (ส.ค.)</option>
+                <option value="9">กันยายน (ก.ย.)</option>
+                <option value="10">ตุลาคม (ต.ค.)</option>
+                <option value="11">พฤศจิกายน (พ.ย.)</option>
+                <option value="12">ธันวาคม (ธ.ค.)</option>
+              </select>
+            </label>
+
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700">
+              <span class="font-semibold text-[11px] text-slate-500">ปี</span>
+              <select id="results-dmy-year" onchange="onResultsDmyYearMonthChange()" class="px-2.5 py-1 text-xs bg-white border border-indigo-200 rounded-lg focus:outline-none focus:border-indigo-500 cursor-pointer font-medium">
+                <option value="ALL">ทุกปี</option>
+              </select>
+            </label>
+
+            <div class="flex flex-wrap items-center gap-1.5 sm:ml-auto">
+              <button type="button" onclick="applyQuickDmy('TODAY')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">วันนี้</button>
+              <button type="button" onclick="applyQuickDmy('THIS_MONTH')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">เดือนนี้</button>
+              <button type="button" onclick="applyQuickDmy('THIS_YEAR')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">ทั้งปีนี้</button>
+              <button type="button" onclick="applyQuickDmy('RESET')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer">ล้างค่า (ดูทั้งหมด)</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Sub-Row: Custom Date Range -->
+          <div id="results-custom-dates" class="hidden flex flex-wrap items-center gap-2 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+            <span class="text-[11px] font-bold text-slate-600">ช่วงวันที่กำหนดเอง:</span>
+            <input type="date" id="results-date-start" onchange="renderResults()" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
             <span class="text-xs text-slate-400">ถึง</span>
-            <input type="date" id="results-date-end" onchange="renderResults()" class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+            <input type="date" id="results-date-end" onchange="renderResults()" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
           </div>
-
-          <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 sm:ml-2">
-            <i class="fa-regular fa-user text-indigo-600"></i>
-            <span>กรอง PIC:</span>
-          </div>
-          <select id="results-filter-pic" onchange="renderResults()" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 cursor-pointer font-medium">
-            <option value="ALL">สมาชิกทุกคน (All Team)</option>
-          </select>
-
-          <span id="results-period-badge" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-medium border border-indigo-100 ml-auto">
-            กำลังแสดงข้อมูลทั้งหมด
-          </span>
         </div>
 
         <!-- Collapsible Weighted Load Config Panel -->
@@ -553,9 +622,9 @@
       <!-- 6 Executive KPI Summary Cards -->
       <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5 print-break-avoid">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-          <p class="text-[11px] font-semibold text-slate-500">ปริมาณงานทั้งหมด (ในงวด)</p>
+          <p class="text-[11px] font-semibold text-slate-500">งานที่ได้รับ Assign (ในงวด)</p>
           <h3 id="res-kpi-volume" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
-          <p id="res-kpi-volume-sub" class="text-[10px] text-slate-400 mt-0.5">ค้าง 0 • ปิดจบ 0</p>
+          <p id="res-kpi-volume-sub" class="text-[10px] text-slate-400 mt-0.5">ยังไม่ปิด 0 • ปิดใน SEAT 0</p>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
@@ -565,7 +634,7 @@
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-          <p class="text-[11px] font-semibold text-slate-500">เสร็จ / ปิดจบ (ในงวด)</p>
+          <p class="text-[11px] font-semibold text-slate-500">เสร็จ / ปิดใน SEAT (ในงวด)</p>
           <h3 id="res-kpi-completed" class="text-2xl font-bold text-emerald-600 mt-1">0</h3>
           <p id="res-kpi-completed-sub" class="text-[10px] text-slate-400 mt-0.5">รอปิด SEAT 0 • ปิดแล้ว 0</p>
         </div>
@@ -595,7 +664,7 @@
           <div class="flex items-center justify-between mb-3">
             <div>
               <h3 class="text-sm font-bold text-slate-900">เปรียบเทียบภาระงาน &amp; ผลงานรายบุคคล (PIC Load vs Output)</h3>
-              <p class="text-[11px] text-slate-500">ดูทั้งงานค้างปัจจุบัน (กำลังทำ / Waiting) และผลงานที่เสร็จ/ปิดจบในงวดที่เลือก</p>
+              <p class="text-[11px] text-slate-500">ดูทั้งงานค้างปัจจุบัน (กำลังทำ / Waiting) และผลงานที่เสร็จ/ปิดจบใน SEAT ในงวดที่เลือก</p>
             </div>
           </div>
           <div class="relative flex-1 min-h-[300px]">
@@ -606,7 +675,7 @@
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col">
           <div class="mb-3">
             <h3 class="text-sm font-bold text-slate-900">สัดส่วนงานตามประเภท SEAT (W00–W09)</h3>
-            <p class="text-[11px] text-slate-500">ดูว่างานประเภทใดกินกำลังคนทีมมากที่สุดในช่วงเวลาที่เลือก</p>
+            <p class="text-[11px] text-slate-500">ดูว่างานประเภทใดกินกำลังคนทีมมากที่สุดในช่วงเวลาที่เลือก (รวมงานปิดใน SEAT แล้ว)</p>
           </div>
           <div class="relative flex-1 min-h-[300px]">
             <canvas id="resultsTypeChart"></canvas>
@@ -618,7 +687,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 print-break-avoid">
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col">
           <div class="mb-3">
-            <h3 class="text-sm font-bold text-slate-900">เทรนด์งานเข้า vs ปิดจบ (6 เดือนล่าสุด)</h3>
+            <h3 id="results-trend-title" class="text-sm font-bold text-slate-900">เทรนด์งานเข้า vs ปิดจบ (6 เดือนล่าสุด)</h3>
             <p class="text-[11px] text-slate-500">ใช้วิเคราะห์แนวโน้มปริมาณงานเพื่อวางแผนกำลังคน (Capacity Planning)</p>
           </div>
           <div class="relative flex-1 min-h-[260px]">
@@ -630,7 +699,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h3 class="text-sm font-bold text-slate-900">ตารางกระจายงานตามความถนัด (PIC × Job Type Matrix)</h3>
-              <p class="text-[11px] text-slate-500">นับรวมงานทั้งหมดในช่วงที่เลือก — สีเข้มแสดงจุดที่งานกระจุกตัวสูง (เสี่ยง Bus Factor หากคนเดียวถือหมด)</p>
+              <p class="text-[11px] text-slate-500">นับรวมงานทั้งหมดที่ Assign ในช่วงที่เลือก (รวมปิดใน SEAT แล้ว) — สีเข้มแสดงจุดที่งานกระจุกตัวสูง</p>
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -646,8 +715,8 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print-break-avoid">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900">ตารางสรุปผลงาน &amp; ภาระงานรายบุคคล (PIC Performance Scorecard)</h3>
-            <p class="text-[11px] text-slate-500">เรียงจากคะแนนภาระงานปัจจุบัน (Weighted Load) สูงสุดลงล่าง • คะแนนคำนวณจากงานกำลังทำ (100%) และงาน Waiting (40% ของน้ำหนัก)</p>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">ตารางสรุปผลงาน &amp; ยอดงานที่เคย Assign รายบุคคล (PIC Scorecard)</h3>
+            <p class="text-[11px] text-slate-500">แสดงทั้งภาระงานปัจจุบัน และ <strong>รวม Assign ทั้งหมด (รวมงานที่ปิดใน SEAT แล้ว)</strong> ในช่วง วัน/เดือน/ปี ที่เลือก</p>
           </div>
           <span class="text-[11px] text-slate-500">
             <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1"></span>โหลดสูงกว่าเฉลี่ย
@@ -663,8 +732,8 @@
                 <th class="py-3 px-3 font-semibold text-center text-indigo-700">กำลังทำ<br><span class="text-[9px] font-normal">(ปัจจุบัน)</span></th>
                 <th class="py-3 px-3 font-semibold text-center text-amber-700">Waiting<br><span class="text-[9px] font-normal">(ปัจจุบัน)</span></th>
                 <th class="py-3 px-3 font-semibold text-center text-emerald-700">รอปิด SEAT<br><span class="text-[9px] font-normal">(ปัจจุบัน)</span></th>
-                <th class="py-3 px-3 font-semibold text-center text-sky-700">ปิดแล้ว<br><span class="text-[9px] font-normal">(ในงวด)</span></th>
-                <th class="py-3 px-3 font-semibold text-center">รวมทั้งหมด<br><span class="text-[9px] font-normal">(ในงวด)</span></th>
+                <th class="py-3 px-3 font-semibold text-center text-sky-700">ปิดใน SEAT แล้ว<br><span class="text-[9px] font-normal">(ในงวด)</span></th>
+                <th class="py-3 px-3 font-semibold text-center text-slate-900 bg-indigo-50/70">รวม Assign<br><span class="text-[9px] font-normal">(Active+Closed)</span></th>
                 <th class="py-3 px-3 font-semibold text-center text-violet-700">Weighted Load<br><span class="text-[9px] font-normal">(คะแนนปัจจุบัน)</span></th>
                 <th class="py-3 px-3 font-semibold text-center">งานย่อย<br><span class="text-[9px] font-normal">(เสร็จ/ทั้งหมด)</span></th>
                 <th class="py-3 px-3 font-semibold text-center">On-Time %</th>
@@ -704,36 +773,63 @@
         </div>
       </div>
 
-      <!-- Archived Closed Tasks History -->
+      <!-- Assigned & Closed in SEAT Records History Table -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print-break-avoid">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-box-archive text-sky-600"></i>
-              <span>ประวัติงานที่ปิดจบในระบบ SEAT แล้ว (Archived History)</span>
-              <span id="results-closed-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">0</span>
-            </h3>
-            <p class="text-[11px] text-slate-500">นับจากนี้ทุกครั้งที่กด "ปิดใน SEAT แล้ว" ระบบจะย้ายมาเก็บสถิติที่นี่อัตโนมัติ (ไม่ลบข้อมูลทิ้งถาวร)</p>
-          </div>
-          <div class="flex items-center gap-2 no-print">
-            <div class="relative">
-              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="results-closed-search" oninput="renderResults()" type="text" placeholder="ค้นหาประวัติงานที่ปิด..." class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 w-44 sm:w-56" />
+        <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-box-archive text-sky-600"></i>
+                <span>รายการงานที่ได้รับ Assign &amp; ปิดในระบบ SEAT แล้ว (Assigned &amp; Closed Records)</span>
+                <span id="results-closed-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">0</span>
+              </h3>
+              <p class="text-[11px] text-slate-500">คลิกที่แถวงานเพื่อดูรายละเอียด/งานย่อย/หลักฐานอีเมลได้ทั้งงานที่ยังไม่ปิดและงานที่ปิดใน SEAT แล้ว</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="results-closed-search" oninput="renderResults()" type="text" placeholder="ค้นหา Job ID / ชื่องาน / PIC..." class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 w-44 sm:w-56" />
+              </div>
             </div>
           </div>
+
+          <!-- Record Scope Filter Pills (All Assigned / Closed in SEAT / Active Only) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+            <div class="inline-flex flex-wrap bg-slate-100 p-1 rounded-xl gap-1">
+              <button type="button" id="res-tab-all" onclick="setResultsRecordFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer">
+                ทั้งหมดที่ Assign (<span id="res-cnt-all">0</span>)
+              </button>
+              <button type="button" id="res-tab-closed" onclick="setResultsRecordFilter('CLOSED')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                <i class="fa-solid fa-check-double text-sky-600 mr-1"></i>เฉพาะปิดใน SEAT แล้ว (<span id="res-cnt-closed">0</span>)
+              </button>
+              <button type="button" id="res-tab-active" onclick="setResultsRecordFilter('ACTIVE')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                ยังไม่ปิด / กำลังดำเนินการ (<span id="res-cnt-active">0</span>)
+              </button>
+            </div>
+            <button type="button" onclick="openAddClosedTaskModal()" class="text-[11px] font-semibold text-sky-700 hover:text-sky-900 hover:underline cursor-pointer inline-flex items-center gap-1">
+              <i class="fa-solid fa-circle-plus"></i>เพิ่มประวัติงานที่ปิดไปแล้วก่อนหน้า
+            </button>
+          </div>
+
+          <!-- Per-PIC Assigned Count Pills (Clickable) -->
+          <div id="results-pic-pills" class="flex flex-wrap items-center gap-1.5 no-print">
+            <!-- Populated by JS -->
+          </div>
         </div>
-        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+
+        <div class="overflow-x-auto max-h-[480px] overflow-y-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead class="sticky top-0 bg-slate-50 z-10">
               <tr class="text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
                 <th class="py-3 px-4 font-semibold">Job ID / ประเภท</th>
                 <th class="py-3 px-4 font-semibold">ชื่องาน / โครงการ</th>
                 <th class="py-3 px-3 font-semibold">PIC</th>
+                <th class="py-3 px-3 font-semibold text-center">สถานะ</th>
                 <th class="py-3 px-3 font-semibold text-center">วันรับ → วันปิด</th>
                 <th class="py-3 px-3 font-semibold text-center">ใช้เวลา (วัน)</th>
                 <th class="py-3 px-3 font-semibold text-center">ผล SLA</th>
                 <th class="py-3 px-3 font-semibold text-center">งานย่อย / #REV</th>
-                <th class="py-3 px-4 font-semibold text-right no-print">จัดการ</th>
+                <th class="py-3 px-4 font-semibold text-right no-print">หลักฐาน / จัดการ</th>
               </tr>
             </thead>
             <tbody id="results-closed-body" class="divide-y divide-slate-100"></tbody>
@@ -905,15 +1001,138 @@
         </form>
       </div>
 
-      <!-- Danger Zone: Delete Task (Editor Only) -->
-      <div id="drawer-delete-section" class="hidden pt-4 border-t border-slate-200">
+      <!-- Archive & Danger Zone (Editor Only) -->
+      <div id="drawer-delete-section" class="hidden pt-4 border-t border-slate-200 space-y-2">
+        <button type="button" onclick="archiveActiveTaskFromDrawer()" class="w-full py-2.5 px-4 rounded-xl border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 hover:border-sky-300 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-box-archive"></i>
+          <span>ปิดใน SEAT แล้ว (เก็บประวัติไว้ในหน้า Results)</span>
+        </button>
         <button type="button" onclick="openDeleteConfirmModal(activeDrawerTaskId)" class="w-full py-2.5 px-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:border-rose-300 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
           <i class="fa-regular fa-trash-can"></i>
-          <span>ลบรายการงานนี้ออกจากระบบ (และบันทึกทับลง OneDrive)</span>
+          <span>ลบรายการงานนี้ถาวร (เฉพาะงานทดสอบ/สร้างผิด — ไม่เก็บสถิติ)</span>
         </button>
       </div>
     </div>
   </aside>
+
+  <!-- ==================== MODAL: VIEW CLOSED TASK DETAIL (READ-ONLY ARCHIVE) ==================== -->
+  <div id="closed-detail-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-6 py-4 bg-sky-50 border-b border-sky-200 flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="closed-modal-job-id" class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800">-</span>
+            <span id="closed-modal-type" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-white text-slate-700 border border-slate-200">-</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-600 text-white"><i class="fa-solid fa-check-double mr-1"></i>ปิดใน SEAT แล้ว</span>
+          </div>
+          <h3 id="closed-modal-title" class="text-sm sm:text-base font-bold text-slate-900 mt-1.5 leading-snug">-</h3>
+        </div>
+        <button onclick="closeClosedDetailModal()" class="p-1 text-sky-700 hover:text-sky-950 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div id="closed-modal-body" class="p-6 overflow-y-auto space-y-5 text-xs flex-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <button type="button" id="closed-modal-restore-btn" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white hover:bg-sky-700 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left"></i>ดึงกลับเข้าคิวรอปิดใน SEAT
+          </button>
+          <button type="button" id="closed-modal-delete-btn" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-regular fa-trash-can"></i>ลบประวัติถาวร
+          </button>
+        </div>
+        <button type="button" onclick="closeClosedDetailModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 text-white hover:bg-slate-900 text-xs font-semibold cursor-pointer">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD HISTORICAL CLOSED TASK ==================== -->
+  <div id="add-closed-task-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 bg-sky-50 border-b border-sky-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center">
+            <i class="fa-solid fa-box-archive"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-sky-950">บันทึกประวัติงานที่ปิดใน SEAT แล้ว (ย้อนหลัง)</h3>
+            <p class="text-[11px] text-sky-800">สำหรับเพิ่มรายการงานที่ปิดจบไปก่อนอัปเดตเวอร์ชัน เพื่อให้ยอดงานของ PIC ครบถ้วน</p>
+          </div>
+        </div>
+        <button onclick="closeAddClosedTaskModal()" class="text-sky-700 hover:text-sky-950 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleCreateClosedTask(event)" class="p-6 space-y-3.5 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">เลขที่งาน (Job ID) <span class="text-rose-500">*</span></label>
+            <input type="text" id="closed-job-id" required placeholder="เช่น 202611-020454" class="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทงาน SEAT (Job Type)</label>
+            <select id="closed-job-type" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-500">
+              <option value="W00-Clarify Specification">W00-Clarify Specification</option>
+              <option value="W01-Traffic calculation">W01-Traffic calculation</option>
+              <option value="W02-Technical inquiry">W02-Technical inquiry</option>
+              <option value="W04-Review tender & Comply spec">W04-Review tender &amp; Comply spec</option>
+              <option value="W05-Site meeting">W05-Site meeting</option>
+              <option value="W06-Presentation">W06-Presentation</option>
+              <option value="W08-Electricity calculation">W08-Electricity calculation</option>
+              <option value="W09-Price & Discount Request">W09-Price &amp; Discount Request</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่องาน / โครงการ <span class="text-rose-500">*</span></label>
+          <input type="text" id="closed-job-title" required placeholder="เช่น โครงการคอนโด XYZ..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ผู้รับผิดชอบ (PIC)</label>
+          <select id="closed-job-pic" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-500"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ Assign <span class="text-rose-500">*</span></label>
+            <input type="date" id="closed-job-start" required class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">กำหนดส่ง (Due)</label>
+            <input type="date" id="closed-job-due" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ปิด SEAT <span class="text-rose-500">*</span></label>
+            <input type="date" id="closed-job-closed" required class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์อีเมล / ไฟล์หลักฐาน (ไม่บังคับ)</label>
+          <input type="url" id="closed-job-link" placeholder="https://outlook.office.com/... หรือ OneDrive Link" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddClosedTaskModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition shadow-xs cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>บันทึกเข้าประวัติ Results &amp; ซิงค์ OneDrive</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- ==================== MODAL: CONFIRM DELETE TASK / SUB-TASK / ARCHIVED (CUSTOM MODAL) ==================== -->
   <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
@@ -1261,7 +1480,7 @@
           </div>
           <div>
             <h3 class="text-sm sm:text-base font-bold text-amber-950">สรุปงานรอปิดในระบบ SEAT (แจ้งเตือน 17:00 น.)</h3>
-            <p class="text-[11px] text-amber-800">รวมรายการงานที่ทำเสร็จแล้ว เพื่อเตือน PIC ทยอยอัปโหลดปิดงานในระบบหลัก</p>
+            <p class="text-[11px] text-amber-800">เมื่อกด "ปิดใน SEAT แล้ว" ระบบจะย้ายไปเก็บไว้ในหน้า Results (ไม่ลบหาย)</p>
           </div>
         </div>
         <button onclick="closeEodModal()" class="text-amber-700 hover:text-amber-950 cursor-pointer">
@@ -1591,6 +1810,14 @@
           return formatCompanyOutlookUrl(link);
         }
       }
+      if (Array.isArray(task.checkpoints)) {
+        for (let i = task.checkpoints.length - 1; i >= 0; i--) {
+          const link = task.checkpoints[i] && task.checkpoints[i].emailLink;
+          if (link && String(link).trim()) {
+            return formatCompanyOutlookUrl(link);
+          }
+        }
+      }
       return '';
     }
 
@@ -1656,6 +1883,7 @@
     let currentEditor = null;
     let selectedPicFilter = null;
     let activeView = 'overview';
+    let resultsRecordFilter = 'ALL'; // ALL | CLOSED | ACTIVE
     let activeDrawerTaskId = null;
     let pendingDeleteTaskId = null;
     let pendingDeleteSubtask = null;
@@ -1665,6 +1893,7 @@
     let resultsTypeChartInstance = null;
     let resultsTrendChartInstance = null;
     let simulatedSyncCounter = 1;
+    let lastKnownYearsSignature = '';
 
     // OneDrive Direct File Sync & Real-Time Watcher State
     let oneDriveFileHandle = null;
@@ -1731,7 +1960,7 @@
     function buildDatabasePayload() {
       const bkk = getThailandNow();
       return {
-        version: '2.9',
+        version: '3.0',
         storage: 'OneDrive Direct File Sync (Real-Time)',
         updatedAt: bkk.toISOString(),
         updatedBy: currentEditor ? `${currentEditor.empId} (${currentEditor.name})` : 'System',
@@ -2031,6 +2260,7 @@
 
       saveLocalCache();
       refreshPicDropdowns();
+      refreshResultsDmyDropdowns();
       updatePermissionsUI();
       updateOneDriveStatusUI();
       renderAll();
@@ -2270,20 +2500,23 @@
 
     function refreshPicDropdowns() {
       const members = getTeamMembers();
-      const select = document.getElementById('new-job-pic');
-      if (select) {
-        const currentVal = select.value;
-        select.innerHTML = members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.empId)})</option>`).join('');
-        if (currentVal && members.some(m => m.name === currentVal)) {
-          select.value = currentVal;
+      const opts = members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.empId)})</option>`).join('');
+
+      ['new-job-pic', 'closed-job-pic'].forEach(elId => {
+        const select = document.getElementById(elId);
+        if (select) {
+          const currentVal = select.value;
+          select.innerHTML = opts;
+          if (currentVal && members.some(m => m.name === currentVal)) {
+            select.value = currentVal;
+          }
         }
-      }
+      });
 
       const resSelect = document.getElementById('results-filter-pic');
       if (resSelect) {
         const cur = resSelect.value || 'ALL';
-        resSelect.innerHTML = `<option value="ALL">สมาชิกทุกคน (All Team)</option>` +
-          members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.empId)})</option>`).join('');
+        resSelect.innerHTML = `<option value="ALL">สมาชิกทุกคน (All Team)</option>` + opts;
         if (cur === 'ALL' || members.some(m => m.name === cur)) {
           resSelect.value = cur;
         }
@@ -2641,6 +2874,7 @@
         if (btnRs) {
           btnRs.className = 'editor-only px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-emerald-700 shadow-xs transition cursor-pointer inline-flex items-center gap-1.5';
         }
+        refreshResultsDmyDropdowns();
         renderResults();
       }
 
@@ -2789,7 +3023,7 @@
           if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 180);
       } else {
-        showToast(`ไม่พบงาน ${notif.taskId} ในตารางแล้ว (อาจถูกปิดจบหรือลบไปแล้ว)`);
+        showToast(`ไม่พบงาน ${notif.taskId} ในตารางงานปัจจุบัน (อาจปิดจบเข้าประวัติ Results แล้ว)`);
       }
     }
 
@@ -3062,7 +3296,7 @@
               <div class="inline-flex items-center justify-end gap-1.5">
                 ${emailActionHtml}
                 ${isEditor ? `
-                  <button type="button" onclick="openDeleteConfirmModal('${escapeHtml(task.id)}', event)" title="ลบรายการงานนี้" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <button type="button" onclick="openDeleteConfirmModal('${escapeHtml(task.id)}', event)" title="ลบรายการงานนี้ถาวร (กรณีทดสอบ/สร้างผิด)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                     <i class="fa-regular fa-trash-can"></i>
                   </button>
                 ` : ''}
@@ -3152,14 +3386,122 @@
     }
 
     // ==================== 9. EXECUTIVE RESULTS ANALYTICS (EDITOR-ONLY) ====================
+    const THAI_MONTHS_FULL = ['', 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const THAI_MONTHS_SHORT = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    function refreshResultsDmyDropdowns() {
+      const yearSel = document.getElementById('results-dmy-year');
+      const daySel = document.getElementById('results-dmy-day');
+      const monthSel = document.getElementById('results-dmy-month');
+      if (!yearSel || !daySel || !monthSel) return;
+
+      const curYear = getThailandNow().getFullYear();
+      const yearSet = new Set([curYear]);
+      [...tasks, ...closedTasks].forEach(t => {
+        if (!t) return;
+        [t.startDate, t.dueDate, t.completedDate, t.closedDate].forEach(raw => {
+          const iso = parseAnyDateToISO(raw);
+          if (iso) {
+            const y = Number(iso.split('-')[0]);
+            if (y >= 2000 && y <= 2100) yearSet.add(y);
+          }
+        });
+      });
+
+      const years = Array.from(yearSet).sort((a, b) => b - a);
+      const yearsSig = years.join(',');
+      if (yearsSig !== lastKnownYearsSignature) {
+        const prevYear = yearSel.value || 'ALL';
+        yearSel.innerHTML = `<option value="ALL">ทุกปี</option>` + years.map(y => `<option value="${y}">พ.ศ. ${y + 543} (${y})</option>`).join('');
+        if (prevYear === 'ALL' || yearSet.has(Number(prevYear))) {
+          yearSel.value = prevYear;
+        }
+        lastKnownYearsSignature = yearsSig;
+      }
+
+      const selYear = yearSel.value;
+      const selMonth = monthSel.value;
+      let maxDays = 31;
+      if (selYear !== 'ALL' && selMonth !== 'ALL') {
+        maxDays = new Date(Number(selYear), Number(selMonth), 0).getDate();
+      } else if (selMonth !== 'ALL') {
+        maxDays = new Date(2024, Number(selMonth), 0).getDate(); // leap year allows 29 for Feb when year=ALL
+      }
+
+      const prevDay = daySel.value || 'ALL';
+      const expectedOpts = maxDays + 1;
+      if (daySel.options.length !== expectedOpts) {
+        let html = `<option value="ALL">ทุกวัน</option>`;
+        for (let d = 1; d <= maxDays; d++) {
+          html += `<option value="${d}">วันที่ ${d}</option>`;
+        }
+        daySel.innerHTML = html;
+        if (prevDay !== 'ALL' && Number(prevDay) <= maxDays) {
+          daySel.value = prevDay;
+        } else {
+          daySel.value = 'ALL';
+        }
+      }
+    }
+
+    function onResultsDmyYearMonthChange() {
+      refreshResultsDmyDropdowns();
+      renderResults();
+    }
+
+    function applyQuickDmy(preset) {
+      const periodSel = document.getElementById('results-period');
+      const dEl = document.getElementById('results-dmy-day');
+      const mEl = document.getElementById('results-dmy-month');
+      const yEl = document.getElementById('results-dmy-year');
+      if (!periodSel || !dEl || !mEl || !yEl) return;
+
+      periodSel.value = 'DMY';
+      const now = getThailandNow();
+      if (preset === 'TODAY') {
+        yEl.value = String(now.getFullYear());
+        mEl.value = String(now.getMonth() + 1);
+        refreshResultsDmyDropdowns();
+        dEl.value = String(now.getDate());
+      } else if (preset === 'THIS_MONTH') {
+        yEl.value = String(now.getFullYear());
+        mEl.value = String(now.getMonth() + 1);
+        refreshResultsDmyDropdowns();
+        dEl.value = 'ALL';
+      } else if (preset === 'THIS_YEAR') {
+        yEl.value = String(now.getFullYear());
+        mEl.value = 'ALL';
+        refreshResultsDmyDropdowns();
+        dEl.value = 'ALL';
+      } else {
+        yEl.value = 'ALL';
+        mEl.value = 'ALL';
+        refreshResultsDmyDropdowns();
+        dEl.value = 'ALL';
+      }
+      onResultsPeriodChange();
+    }
+
     function getResultsPeriodBounds() {
       const mode = document.getElementById('results-period')?.value || 'ALL';
+      const basis = document.getElementById('results-date-basis')?.value || 'ASSIGNED';
       const now = getThailandNow();
       const todayISO = toDateISO(now);
 
+      if (mode === 'DMY') {
+        const y = document.getElementById('results-dmy-year')?.value || 'ALL';
+        const m = document.getElementById('results-dmy-month')?.value || 'ALL';
+        const d = document.getElementById('results-dmy-day')?.value || 'ALL';
+        const parts = [];
+        if (d !== 'ALL') parts.push(`วันที่ ${d}`);
+        if (m !== 'ALL') parts.push(`เดือน${THAI_MONTHS_FULL[Number(m)]}`);
+        if (y !== 'ALL') parts.push(`พ.ศ. ${Number(y) + 543}`);
+        const label = parts.length > 0 ? parts.join(' ') : 'ข้อมูลทั้งหมด (ทุกวัน/เดือน/ปี)';
+        return { mode, basis, year: y, month: m, day: d, start: '', end: '', label };
+      }
       if (mode === 'THIS_MONTH') {
         const start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-        return { mode, start, end: todayISO, label: `เดือนนี้ (${formatDateThai(start)} – ${formatDateThai(todayISO)})` };
+        return { mode, basis, start, end: todayISO, label: `เดือนนี้ (${formatDateThai(start)} – ${formatDateThai(todayISO)})` };
       }
       if (mode === 'LAST_MONTH') {
         const firstThis = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -3167,29 +3509,40 @@
         const firstPrev = new Date(lastPrev.getFullYear(), lastPrev.getMonth(), 1);
         const start = toDateISO(firstPrev);
         const end = toDateISO(lastPrev);
-        return { mode, start, end, label: `เดือนที่แล้ว (${formatDateThai(start)} – ${formatDateThai(end)})` };
+        return { mode, basis, start, end, label: `เดือนที่แล้ว (${formatDateThai(start)} – ${formatDateThai(end)})` };
       }
       if (mode === 'LAST_90') {
         const start = getRelativeDateStr(-89);
-        return { mode, start, end: todayISO, label: `90 วันล่าสุด (${formatDateThai(start)} – ${formatDateThai(todayISO)})` };
+        return { mode, basis, start, end: todayISO, label: `90 วันล่าสุด (${formatDateThai(start)} – ${formatDateThai(todayISO)})` };
       }
       if (mode === 'THIS_YEAR') {
         const start = `${now.getFullYear()}-01-01`;
-        return { mode, start, end: todayISO, label: `ปีนี้ (${now.getFullYear() + 543})` };
+        return { mode, basis, start, end: todayISO, label: `ปีนี้ (${now.getFullYear() + 543})` };
       }
       if (mode === 'CUSTOM') {
         const s = document.getElementById('results-date-start')?.value || '';
         const e = document.getElementById('results-date-end')?.value || '';
-        if (s && e) return { mode, start: s, end: e, label: `${formatDateThai(s)} – ${formatDateThai(e)}` };
-        if (s) return { mode, start: s, end: '', label: `ตั้งแต่ ${formatDateThai(s)}` };
-        if (e) return { mode, start: '', end: e, label: `ถึง ${formatDateThai(e)}` };
-        return { mode, start: '', end: '', label: 'กำหนดเอง (ยังไม่ระบุวันที่)' };
+        if (s && e) return { mode, basis, start: s, end: e, label: `${formatDateThai(s)} – ${formatDateThai(e)}` };
+        if (s) return { mode, basis, start: s, end: '', label: `ตั้งแต่ ${formatDateThai(s)}` };
+        if (e) return { mode, basis, start: '', end: e, label: `ถึง ${formatDateThai(e)}` };
+        return { mode, basis, start: '', end: '', label: 'กำหนดเอง (ยังไม่ระบุวันที่)' };
       }
-      return { mode: 'ALL', start: '', end: '', label: 'ข้อมูลทั้งหมด (All Time)' };
+      return { mode: 'ALL', basis, start: '', end: '', label: 'ข้อมูลทั้งหมด (All Time)' };
     }
 
     function isDateInPeriod(isoStr, bounds) {
-      if (!bounds || bounds.mode === 'ALL' || (!bounds.start && !bounds.end)) return true;
+      if (!bounds || bounds.mode === 'ALL') return true;
+      if (bounds.mode === 'DMY') {
+        if (bounds.year === 'ALL' && bounds.month === 'ALL' && bounds.day === 'ALL') return true;
+        const iso = parseAnyDateToISO(isoStr);
+        if (!iso) return false;
+        const [yy, mm, dd] = iso.split('-').map(Number);
+        if (bounds.year !== 'ALL' && yy !== Number(bounds.year)) return false;
+        if (bounds.month !== 'ALL' && mm !== Number(bounds.month)) return false;
+        if (bounds.day !== 'ALL' && dd !== Number(bounds.day)) return false;
+        return true;
+      }
+      if (!bounds.start && !bounds.end) return true;
       const d = parseAnyDateToISO(isoStr);
       if (!d) return false;
       if (bounds.start && d < bounds.start) return false;
@@ -3200,6 +3553,15 @@
     function onResultsPeriodChange() {
       const mode = document.getElementById('results-period')?.value || 'ALL';
       const customBox = document.getElementById('results-custom-dates');
+      const dmyBox = document.getElementById('results-dmy-picker');
+      if (dmyBox) {
+        if (mode === 'DMY') {
+          dmyBox.classList.remove('hidden');
+          refreshResultsDmyDropdowns();
+        } else {
+          dmyBox.classList.add('hidden');
+        }
+      }
       if (customBox) {
         if (mode === 'CUSTOM') {
           customBox.classList.remove('hidden');
@@ -3213,6 +3575,26 @@
           customBox.classList.add('hidden');
         }
       }
+      renderResults();
+    }
+
+    function setResultsRecordFilter(mode) {
+      resultsRecordFilter = mode;
+      const baseOff = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      const baseOn = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer';
+      const tabAll = document.getElementById('res-tab-all');
+      const tabClosed = document.getElementById('res-tab-closed');
+      const tabActive = document.getElementById('res-tab-active');
+      if (tabAll) tabAll.className = mode === 'ALL' ? baseOn : baseOff;
+      if (tabClosed) tabClosed.className = mode === 'CLOSED' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-sky-700 shadow-xs transition cursor-pointer' : baseOff;
+      if (tabActive) tabActive.className = mode === 'ACTIVE' ? baseOn : baseOff;
+      renderResults();
+    }
+
+    function setResultsPicFromPill(picName) {
+      const sel = document.getElementById('results-filter-pic');
+      if (!sel) return;
+      sel.value = (sel.value === picName) ? 'ALL' : picName;
       renderResults();
     }
 
@@ -3264,6 +3646,7 @@
 
     function computeResultsData() {
       const bounds = getResultsPeriodBounds();
+      const basis = bounds.basis || 'ASSIGNED';
       const picFilter = document.getElementById('results-filter-pic')?.value || 'ALL';
       const allMembers = getTeamMembers();
       const memberNames = allMembers.map(m => m.name);
@@ -3276,23 +3659,41 @@
         }
       });
 
-      let targetPicList = [...memberNames, ...extraPics];
+      const allPicNames = [...memberNames, ...extraPics];
+      let targetPicList = [...allPicNames];
       if (picFilter !== 'ALL') {
         targetPicList = targetPicList.filter(p => p === picFilter);
       }
 
       const activePool = tasks.filter(t => picFilter === 'ALL' || t.pic === picFilter);
-      const activeInPeriod = activePool.filter(t => isDateInPeriod(t.startDate || t.dueDate, bounds));
-      const closedInPeriod = closedTasks.filter(t => {
-        if (picFilter !== 'ALL' && t.pic !== picFilter) return false;
-        const refDate = t.closedDate || t.completedDate || t.startDate;
+      const activeInPeriod = activePool.filter(t => {
+        const refDate = basis === 'ASSIGNED'
+          ? (t.startDate || t.dueDate)
+          : (t.status === 'PENDING_CLOSE' ? (inferCompletedDateISO(t) || t.startDate) : (t.startDate || t.dueDate));
         return isDateInPeriod(refDate, bounds);
       });
 
-      // Deduplicate active+closed for total volume in period (activePool keeps real-time backlog accurate)
-      const combinedInPeriod = [...activeInPeriod, ...closedInPeriod];
+      const closedInPeriod = closedTasks.filter(t => {
+        if (picFilter !== 'ALL' && t.pic !== picFilter) return false;
+        const refDate = basis === 'ASSIGNED'
+          ? (t.startDate || t.completedDate || t.closedDate)
+          : (t.closedDate || t.completedDate || t.startDate);
+        return isDateInPeriod(refDate, bounds);
+      });
+
+      // Unfiltered-by-PIC totals for quick PIC chip badges
+      const allPicPeriodCombined = [
+        ...tasks.filter(t => isDateInPeriod(basis === 'ASSIGNED' ? (t.startDate || t.dueDate) : (t.status === 'PENDING_CLOSE' ? (inferCompletedDateISO(t) || t.startDate) : (t.startDate || t.dueDate)), bounds)).map(t => ({ ...t, _isClosed: false })),
+        ...closedTasks.filter(t => isDateInPeriod(basis === 'ASSIGNED' ? (t.startDate || t.completedDate || t.closedDate) : (t.closedDate || t.completedDate || t.startDate), bounds)).map(t => ({ ...t, _isClosed: true }))
+      ];
+
+      const combinedInPeriod = [
+        ...activeInPeriod.map(t => ({ ...t, _isClosed: false })),
+        ...closedInPeriod.map(t => ({ ...t, _isClosed: true }))
+      ].sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
+
       const completedInPeriod = [
-        ...activePool.filter(t => t.status === 'PENDING_CLOSE' && isDateInPeriod(inferCompletedDateISO(t) || t.startDate, bounds)),
+        ...activePool.filter(t => t.status === 'PENDING_CLOSE' && isDateInPeriod(basis === 'ASSIGNED' ? (t.startDate || t.dueDate) : (inferCompletedDateISO(t) || t.startDate), bounds)),
         ...closedInPeriod
       ];
 
@@ -3334,7 +3735,7 @@
         const pActivePeriod = activeInPeriod.filter(t => t.pic === pic);
         const pAllPeriod = [...pActivePeriod, ...pClosedPeriod];
         const pDonePeriod = [
-          ...pPendingClose.filter(t => isDateInPeriod(inferCompletedDateISO(t) || t.startDate, bounds)),
+          ...pPendingClose.filter(t => isDateInPeriod(basis === 'ASSIGNED' ? (t.startDate || t.dueDate) : (inferCompletedDateISO(t) || t.startDate), bounds)),
           ...pClosedPeriod
         ];
 
@@ -3394,7 +3795,7 @@
           avgLead: pLeadCnt > 0 ? Math.round((pLeadSum / pLeadCnt) * 10) / 10 : null,
           revs: pRevs
         };
-      }).sort((a, b) => b.weightedLoad - a.weightedLoad || b.inProg - a.inProg);
+      }).sort((a, b) => b.totalPeriod - a.totalPeriod || b.weightedLoad - a.weightedLoad);
 
       const teamAvgLoad = scorecard.length > 0 ? Math.round((activeWeightedTotal / scorecard.length) * 10) / 10 : 0;
 
@@ -3424,8 +3825,12 @@
 
       return {
         bounds,
+        basis,
         picFilter,
+        allPicNames,
+        allPicPeriodCombined,
         activePool,
+        activeInPeriod,
         combinedInPeriod,
         closedInPeriod,
         completedInPeriod,
@@ -3445,14 +3850,16 @@
 
     function renderResults() {
       if (!canEdit()) return;
+      refreshResultsDmyDropdowns();
       const data = computeResultsData();
 
       // Update Period Badges & Print Header
+      const basisShort = data.basis === 'ASSIGNED' ? 'วันรับงาน Assign' : 'วันปิดใน SEAT';
       const badgeEl = document.getElementById('results-period-badge');
-      if (badgeEl) badgeEl.textContent = `ช่วงข้อมูล: ${data.bounds.label}`;
+      if (badgeEl) badgeEl.textContent = `${basisShort}: ${data.bounds.label}`;
       const printSub = document.getElementById('results-print-subtitle');
       const printDate = document.getElementById('results-print-date');
-      if (printSub) printSub.textContent = `ช่วงข้อมูล: ${data.bounds.label} • กรอง PIC: ${data.picFilter === 'ALL' ? 'สมาชิกทุกคน' : data.picFilter}`;
+      if (printSub) printSub.textContent = `อ้างอิง${basisShort} • ช่วงข้อมูล: ${data.bounds.label} • กรอง PIC: ${data.picFilter === 'ALL' ? 'สมาชิกทุกคน' : data.picFilter}`;
       if (printDate) {
         const bkk = getThailandNow();
         printDate.innerHTML = `พิมพ์เมื่อ: ${formatDateThai(toDateISO(bkk))}<br>ผู้พิมพ์: ${escapeHtml(currentEditor?.name || '-')}`;
@@ -3464,7 +3871,7 @@
       const overdueStrictCount = data.activePool.filter(t => t.status === 'IN_PROGRESS' && getDaysDiffFromToday(t.dueDate) < 0).length;
 
       document.getElementById('res-kpi-volume').textContent = data.combinedInPeriod.length;
-      document.getElementById('res-kpi-volume-sub').textContent = `Active ${data.activePool.length} • Closed ในงวด ${data.closedInPeriod.length}`;
+      document.getElementById('res-kpi-volume-sub').textContent = `ยังไม่ปิด ${data.activeInPeriod.length} • ปิดใน SEAT ${data.closedInPeriod.length}`;
       document.getElementById('res-kpi-active-weight').textContent = data.activeWeightedTotal;
       document.getElementById('res-kpi-active-sub').textContent = `เฉลี่ย ${data.teamAvgLoad} pt/คน (กำลังทำ ${data.activePool.filter(t => t.status === 'IN_PROGRESS').length} ใบ)`;
       document.getElementById('res-kpi-completed').textContent = data.completedInPeriod.length;
@@ -3494,11 +3901,11 @@
       if (!grid) return;
 
       const insights = [];
-      const sc = data.scorecard;
+      const scByLoad = [...data.scorecard].sort((a, b) => b.weightedLoad - a.weightedLoad || b.inProg - a.inProg);
 
-      if (sc.length >= 2) {
-        const highest = sc[0];
-        const lowest = sc[sc.length - 1];
+      if (scByLoad.length >= 2) {
+        const highest = scByLoad[0];
+        const lowest = scByLoad[scByLoad.length - 1];
         if (highest.weightedLoad > 0 && highest.weightedLoad >= Math.max(data.teamAvgLoad * 1.3, lowest.weightedLoad + 2)) {
           insights.push({
             icon: 'fa-scale-unbalanced',
@@ -3544,30 +3951,20 @@
         });
       }
 
-      // Oldest Waiting factory escalation
-      if (data.waitingList.length > 0) {
-        const oldest = data.waitingList[0];
-        insights.push({
-          icon: 'fa-industry',
-          color: 'text-amber-300',
-          title: `Waiting โรงงานค้าง ${data.waitingList.length} งาน`,
-          desc: `นานสุด: ${oldest.id} (${oldest.waitingAge} วัน) — แนะนำเร่งติดตามโรงงาน/MEBS`
-        });
-      } else {
-        insights.push({
-          icon: 'fa-circle-check',
-          color: 'text-emerald-300',
-          title: 'ไม่มีงานติดคอขวดโรงงาน',
-          desc: 'ไม่พบงานสถานะ Waiting ค้างอยู่ในระบบปัจจุบัน'
-        });
-      }
+      // Assigned & Closed summary in selected period
+      insights.push({
+        icon: 'fa-box-archive',
+        color: 'text-sky-300',
+        title: `ยอดงานที่ Assign ในงวด: ${data.combinedInPeriod.length} ใบ`,
+        desc: `ปิดใน SEAT แล้ว ${data.closedInPeriod.length} ใบ • ยังดำเนินการ/รอปิด ${data.activeInPeriod.length} ใบ (${data.bounds.label})`
+      });
 
       // Overdue & Pending SEAT close reminder
       insights.push({
         icon: overdueStrictCount > 0 ? 'fa-triangle-exclamation' : 'fa-clipboard-check',
         color: overdueStrictCount > 0 ? 'text-rose-300' : 'text-emerald-300',
         title: overdueStrictCount > 0 ? `เร่งด่วน: เกินกำหนด ${overdueStrictCount} งาน` : 'ไม่มีงานเกินกำหนด (Overdue = 0)',
-        desc: `งานเสร็จแล้วรอปิดในระบบ SEAT อีก ${pendingCloseNow} งาน (เมื่อกดปิดจะถูกเก็บเข้าประวัติอัตโนมัติ)`
+        desc: `งานเสร็จแล้วรอปิดในระบบ SEAT อีก ${pendingCloseNow} งาน (เมื่อกดปิดจะถูกเก็บไว้ในประวัติตลอด)`
       });
 
       grid.innerHTML = insights.map(item => `
@@ -3650,17 +4047,28 @@
         });
       }
 
-      // 3. Monthly Trend (Last 6 Months)
+      // 3. Monthly Trend (Adapts to full 12 months when a specific year is selected in DMY mode!)
       const trendCtx = document.getElementById('resultsTrendChart');
+      const trendTitle = document.getElementById('results-trend-title');
       if (trendCtx) {
         if (resultsTrendChartInstance) resultsTrendChartInstance.destroy();
         const now = getThailandNow();
         const months = [];
-        const thShort = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-        for (let i = 5; i >= 0; i--) {
-          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-          const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-          months.push({ ym, label: `${thShort[d.getMonth()]} ${String(d.getFullYear() + 543).slice(-2)}` });
+
+        if (data.bounds.mode === 'DMY' && data.bounds.year !== 'ALL') {
+          const yr = Number(data.bounds.year);
+          for (let m = 1; m <= 12; m++) {
+            const ym = `${yr}-${String(m).padStart(2, '0')}`;
+            months.push({ ym, label: THAI_MONTHS_SHORT[m] });
+          }
+          if (trendTitle) trendTitle.textContent = `เทรนด์งานเข้า vs ปิดจบ (ทั้งปี พ.ศ. ${yr + 543})`;
+        } else {
+          for (let i = 5; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            months.push({ ym, label: `${THAI_MONTHS_SHORT[d.getMonth() + 1]} ${String(d.getFullYear() + 543).slice(-2)}` });
+          }
+          if (trendTitle) trendTitle.textContent = 'เทรนด์งานเข้า vs ปิดจบ (6 เดือนล่าสุด)';
         }
 
         const picFilter = data.picFilter;
@@ -3669,7 +4077,7 @@
         const incoming = months.map(m => allForTrend.filter(t => parseAnyDateToISO(t.startDate).startsWith(m.ym)).length);
         const completed = months.map(m => allForTrend.filter(t => {
           if (t.status !== 'PENDING_CLOSE' && !t.closedDate) return false;
-          const comp = inferCompletedDateISO(t);
+          const comp = t.closedDate ? parseAnyDateToISO(t.closedDate) : inferCompletedDateISO(t);
           return comp && comp.startsWith(m.ym);
         }).length);
 
@@ -3678,8 +4086,8 @@
           data: {
             labels: months.map(m => m.label),
             datasets: [
-              { label: 'งานเข้าใหม่', data: incoming, backgroundColor: '#6366f1', borderRadius: 5 },
-              { label: 'งานเสร็จ/ปิดจบ', data: completed, backgroundColor: '#10b981', borderRadius: 5 }
+              { label: 'งานเข้าใหม่ (Assign)', data: incoming, backgroundColor: '#6366f1', borderRadius: 5 },
+              { label: 'งานเสร็จ/ปิดใน SEAT', data: completed, backgroundColor: '#10b981', borderRadius: 5 }
             ]
           },
           options: {
@@ -3690,7 +4098,7 @@
               legend: { position: 'bottom', labels: { boxWidth: 11, font: { family: 'Inter, Noto Sans Thai', size: 10.5 } } }
             },
             scales: {
-              x: { grid: { display: false } },
+              x: { grid: { display: false }, ticks: { font: { family: 'Inter, Noto Sans Thai', size: 10 } } },
               y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
             }
           }
@@ -3765,7 +4173,7 @@
         const onTimeCls = r.onTimePct === null ? 'text-slate-400' : r.onTimePct >= 90 ? 'text-emerald-700 font-bold' : r.onTimePct >= 75 ? 'text-amber-700 font-bold' : 'text-rose-700 font-bold';
 
         return `
-          <tr class="hover:bg-indigo-50/40 transition">
+          <tr onclick="setResultsPicFromPill('${escapeHtml(r.pic)}')" class="hover:bg-indigo-50/40 transition cursor-pointer">
             <td class="py-3 px-4 whitespace-nowrap">
               <div class="font-bold text-slate-900">${escapeHtml(r.pic)}</div>
               <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(r.empId)}</div>
@@ -3775,7 +4183,7 @@
             <td class="py-3 px-3 text-center font-semibold text-amber-700">${r.waiting}</td>
             <td class="py-3 px-3 text-center font-semibold text-emerald-700">${r.pendingClose}</td>
             <td class="py-3 px-3 text-center font-semibold text-sky-700">${r.closedPeriod}</td>
-            <td class="py-3 px-3 text-center font-bold text-slate-900">${r.totalPeriod}</td>
+            <td class="py-3 px-3 text-center font-bold text-slate-900 bg-indigo-50/50">${r.totalPeriod}</td>
             <td class="py-3 px-3 text-center">
               <span class="px-2 py-0.5 rounded-md bg-violet-50 text-violet-800 border border-violet-200 font-mono font-bold">${r.weightedLoad}</span>
             </td>
@@ -3809,7 +4217,7 @@
           <td class="py-3 px-3 text-center text-amber-700">${totals.waiting}</td>
           <td class="py-3 px-3 text-center text-emerald-700">${totals.pendingClose}</td>
           <td class="py-3 px-3 text-center text-sky-700">${totals.closedPeriod}</td>
-          <td class="py-3 px-3 text-center">${totals.totalPeriod}</td>
+          <td class="py-3 px-3 text-center bg-indigo-50/70">${totals.totalPeriod}</td>
           <td class="py-3 px-3 text-center text-violet-800 font-mono">${Math.round(totals.weightedLoad * 10) / 10}</td>
           <td class="py-3 px-3 text-center">${totals.subTotal > 0 ? `${totals.subDone}/${totals.subTotal}` : '-'}</td>
           <td class="py-3 px-3 text-center">${data.onTimePct !== null ? `${data.onTimePct}%` : '-'}</td>
@@ -3874,23 +4282,63 @@
 
     function renderResultsClosedTable(data) {
       const countEl = document.getElementById('results-closed-count');
+      const cntAllEl = document.getElementById('res-cnt-all');
+      const cntClosedEl = document.getElementById('res-cnt-closed');
+      const cntActiveEl = document.getElementById('res-cnt-active');
+      const pillsEl = document.getElementById('results-pic-pills');
       const tbody = document.getElementById('results-closed-body');
       if (!countEl || !tbody) return;
 
+      // Update per-PIC assigned pills across selected period
+      if (pillsEl) {
+        const picStats = data.allPicNames.map(pic => {
+          const allJobs = data.allPicPeriodCombined.filter(t => t.pic === pic);
+          const closedJobs = allJobs.filter(t => t._isClosed).length;
+          return { pic, total: allJobs.length, closed: closedJobs };
+        }).filter(p => p.total > 0 || data.picFilter === p.pic);
+
+        if (picStats.length === 0) {
+          pillsEl.innerHTML = '';
+        } else {
+          pillsEl.innerHTML = `<span class="text-[10px] font-bold text-slate-400 mr-1">คลิกกรองรายคน:</span>` +
+            picStats.map(p => {
+              const active = data.picFilter === p.pic;
+              return `
+                <button type="button" onclick="setResultsPicFromPill('${escapeHtml(p.pic)}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50'}">
+                  ${escapeHtml(p.pic)}: <strong>${p.total}</strong> งาน <span class="${active ? 'text-sky-200' : 'text-sky-700'}">(ปิด ${p.closed})</span>
+                </button>
+              `;
+            }).join('');
+        }
+      }
+
       const q = (document.getElementById('results-closed-search')?.value || '').trim().toLowerCase();
-      const rows = data.closedInPeriod.filter(t => {
+      const baseAll = data.combinedInPeriod.filter(t => {
         if (!q) return true;
         return `${t.id} ${t.title} ${t.pic} ${t.type}`.toLowerCase().includes(q);
       });
+
+      const baseClosed = baseAll.filter(t => t._isClosed);
+      const baseActive = baseAll.filter(t => !t._isClosed);
+
+      if (cntAllEl) cntAllEl.textContent = baseAll.length;
+      if (cntClosedEl) cntClosedEl.textContent = baseClosed.length;
+      if (cntActiveEl) cntActiveEl.textContent = baseActive.length;
+
+      const rows = resultsRecordFilter === 'CLOSED'
+        ? baseClosed
+        : resultsRecordFilter === 'ACTIVE'
+          ? baseActive
+          : baseAll;
 
       countEl.textContent = rows.length;
 
       if (rows.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8" class="py-8 text-center text-xs text-slate-400">
+            <td colspan="9" class="py-8 text-center text-xs text-slate-400">
               <i class="fa-solid fa-box-open text-2xl text-slate-300 mb-2 block"></i>
-              ยังไม่มีประวัติงานที่ปิดจบใน SEAT ในช่วงเวลานี้ — เมื่อกดปุ่ม <strong>"ปิดใน SEAT แล้ว"</strong> ระบบจะย้ายมาเก็บสถิติที่นี่โดยอัตโนมัติครับ
+              ไม่พบรายการงานในช่วงเวลา <strong>${escapeHtml(data.bounds.label)}</strong> ที่เลือก — ลองกด <em>"ล้างค่า (ดูทั้งหมด)"</em> หรือกดปุ่ม <strong>+ บันทึกงานปิดใน SEAT ย้อนหลัง</strong>
             </td>
           </tr>
         `;
@@ -3898,46 +4346,285 @@
       }
 
       tbody.innerHTML = rows.map(t => {
+        const isClosed = Boolean(t._isClosed);
         const compISO = inferCompletedDateISO(t);
-        const closedISO = t.closedDate || compISO;
-        const lead = Number.isFinite(t.turnaroundDays) ? t.turnaroundDays : calcDaysBetweenISO(t.startDate, compISO);
-        const onTime = typeof t.wasOnTime === 'boolean' ? t.wasOnTime : (t.dueDate && compISO ? compISO <= t.dueDate : null);
+        const closedISO = isClosed ? (t.closedDate || compISO) : '';
+        const lead = Number.isFinite(t.turnaroundDays) ? t.turnaroundDays : calcDaysBetweenISO(t.startDate, isClosed ? (compISO || closedISO) : compISO);
+        const onTime = isClosed || t.status === 'PENDING_CLOSE'
+          ? (typeof t.wasOnTime === 'boolean' ? t.wasOnTime : (t.dueDate && compISO ? compISO <= t.dueDate : null))
+          : null;
         const subLen = Array.isArray(t.subtasks) ? t.subtasks.length : 0;
         const subDone = Array.isArray(t.subtasks) ? t.subtasks.filter(s => s && s.done).length : 0;
         const revs = getTaskRevisionCount(t);
+        const primaryUrl = getPrimaryEmailUrl(t);
+
+        let statusBadge = '';
+        if (isClosed) {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200 whitespace-nowrap"><i class="fa-solid fa-check-double text-[9px]"></i>ปิดใน SEAT แล้ว</span>';
+        } else if (t.status === 'PENDING_CLOSE') {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">เสร็จ (รอปิด)</span>';
+        } else if (t.status === 'WAITING') {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 whitespace-nowrap">Waiting</span>';
+        } else {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 whitespace-nowrap">กำลังทำ</span>';
+        }
 
         const slaBadge = onTime === null
-          ? '<span class="text-slate-400">-</span>'
+          ? '<span class="text-slate-300">-</span>'
           : onTime
             ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">ทันเวลา</span>'
             : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">เกินกำหนด</span>';
 
+        const rowClick = isClosed
+          ? `openClosedDetailModal('${escapeHtml(t.id)}')`
+          : `openDrawer('${escapeHtml(t.id)}')`;
+
+        const dateRangeHtml = isClosed
+          ? `${formatDateThai(t.startDate)} → <strong class="text-sky-800">${formatDateThai(closedISO)}</strong>`
+          : `${formatDateThai(t.startDate)} → <span class="text-slate-400">Due ${formatDateThai(t.dueDate)}</span>`;
+
+        const mailBtn = primaryUrl
+          ? `<a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="เปิดหลักฐานอีเมล/ไฟล์" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 text-[10px] font-semibold inline-flex items-center gap-1"><i class="fa-regular fa-envelope"></i></a>`
+          : '';
+
+        const actionBtns = isClosed
+          ? `${mailBtn}
+             <button type="button" onclick="event.stopPropagation(); restoreClosedTask('${escapeHtml(t.id)}')" title="ดึงกลับเข้าคิวรอปิดใน SEAT" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-sky-100 hover:text-sky-800 text-[10px] font-semibold cursor-pointer">
+               <i class="fa-solid fa-rotate-left"></i> ดึงกลับ
+             </button>
+             <button type="button" onclick="event.stopPropagation(); openDeleteClosedTaskModal('${escapeHtml(t.id)}')" title="ลบออกจากประวัติถาวร" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer">
+               <i class="fa-regular fa-trash-can"></i>
+             </button>`
+          : `${mailBtn}
+             <button type="button" onclick="event.stopPropagation(); markLegacyClosed('${escapeHtml(t.id)}')" title="ปิดจบใน SEAT และย้ายเข้าประวัติ" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-[10px] font-semibold cursor-pointer">
+               ปิด SEAT
+             </button>`;
+
         return `
-          <tr class="hover:bg-slate-50">
+          <tr onclick="${rowClick}" class="hover:bg-indigo-50/40 transition cursor-pointer ${isClosed ? 'bg-sky-50/20' : ''}">
             <td class="py-3 px-4 whitespace-nowrap">
               <div class="font-mono font-bold text-indigo-700">${escapeHtml(t.id)}</div>
-              <div class="text-[10px] text-slate-500">${escapeHtml(t.type)}</div>
+              <div class="text-[10px] text-slate-500 max-w-[160px] truncate">${escapeHtml(t.type)}</div>
             </td>
             <td class="py-3 px-4 max-w-xs">
               <div class="font-semibold text-slate-800 line-clamp-1">${escapeHtml(t.title)}</div>
-              <div class="text-[10px] text-slate-400">ปิดโดย: ${escapeHtml(t.closedBy || '-')}</div>
+              <div class="text-[10px] text-slate-400">${isClosed ? `ปิดโดย: ${escapeHtml(t.closedBy || '-')}` : 'คลิกเพื่อเปิดดู/อัปเดตงาน'}</div>
             </td>
             <td class="py-3 px-3 whitespace-nowrap text-slate-700 font-medium">${escapeHtml(t.pic)}</td>
-            <td class="py-3 px-3 text-center whitespace-nowrap text-[11px] text-slate-600">${formatDateThai(t.startDate)} → ${formatDateThai(closedISO)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap text-[11px] text-slate-600">${dateRangeHtml}</td>
             <td class="py-3 px-3 text-center font-semibold">${lead !== null && lead >= 0 ? lead : '-'}</td>
             <td class="py-3 px-3 text-center">${slaBadge}</td>
             <td class="py-3 px-3 text-center text-[11px] text-slate-600">${subLen > 0 ? `${subDone}/${subLen}` : '-'} / ${revs}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap no-print">
-              <button type="button" onclick="restoreClosedTask('${escapeHtml(t.id)}')" title="ดึงกลับเข้าคิวรอปิดใน SEAT" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 text-[10px] font-semibold mr-1 cursor-pointer">
-                <i class="fa-solid fa-rotate-left"></i> ดึงกลับ
-              </button>
-              <button type="button" onclick="openDeleteClosedTaskModal('${escapeHtml(t.id)}')" title="ลบออกจากประวัติถาวร" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer">
-                <i class="fa-regular fa-trash-can"></i>
-              </button>
+              <div class="inline-flex items-center justify-end gap-1">${actionBtns}</div>
             </td>
           </tr>
         `;
       }).join('');
+    }
+
+    // Read-only detail modal for closed tasks
+    function openClosedDetailModal(taskId) {
+      if (!canEdit()) return;
+      const t = closedTasks.find(item => item.id === taskId);
+      if (!t) return;
+
+      document.getElementById('closed-modal-job-id').textContent = t.id;
+      document.getElementById('closed-modal-type').textContent = t.type;
+      document.getElementById('closed-modal-title').textContent = t.title;
+
+      const compISO = inferCompletedDateISO(t);
+      const closedISO = t.closedDate || compISO;
+      const lead = Number.isFinite(t.turnaroundDays) ? t.turnaroundDays : calcDaysBetweenISO(t.startDate, compISO);
+      const onTime = typeof t.wasOnTime === 'boolean' ? t.wasOnTime : (t.dueDate && compISO ? compISO <= t.dueDate : null);
+
+      const cpHtml = (t.checkpoints || []).map(cp => {
+        const url = formatCompanyOutlookUrl(cp.emailLink || '');
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50/50 border border-emerald-200">
+            <div>
+              <div class="font-medium text-slate-800"><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>${escapeHtml(cp.name)}</div>
+              ${cp.emailTimestamp ? `<div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(cp.emailTimestamp)}</div>` : ''}
+            </div>
+            ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold shrink-0"><i class="fa-regular fa-envelope mr-1"></i>เปิดเมล ↗</a>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const subHtml = (t.subtasks && t.subtasks.length > 0)
+        ? t.subtasks.map(sub => {
+            const safeLink = sanitizeSafeUrl(sub.evidenceLink);
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-violet-50/40 border border-violet-100">
+                <div>
+                  <div class="font-semibold text-slate-800">${sub.done ? '✅' : '▫️'} ${escapeHtml(sub.title)}</div>
+                  <div class="text-[10px] text-slate-500">เพิ่มโดย ${escapeHtml(sub.createdBy || '-')} ${sub.note ? `• ${escapeHtml(sub.note)}` : ''}</div>
+                </div>
+                ${safeLink ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold shrink-0">เปิดลิงก์ ↗</a>` : ''}
+              </div>
+            `;
+          }).join('')
+        : `<div class="text-slate-400 italic">ไม่มีงานย่อยเพิ่มเติม</div>`;
+
+      const logHtml = (t.emailLogs && t.emailLogs.length > 0)
+        ? t.emailLogs.map(log => {
+            const url = formatCompanyOutlookUrl(log.emailLink || '');
+            return `
+              <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">${escapeHtml(log.rev || '-')}</span>
+                  <span class="text-[10px] text-slate-400">${escapeHtml(log.timestamp || '')}</span>
+                </div>
+                <div class="font-semibold text-slate-800">${escapeHtml(log.subject || '-')}</div>
+                <div class="flex items-center justify-between text-[10px] text-slate-500">
+                  <span>${escapeHtml(log.stage || '')}</span>
+                  ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="text-sky-700 font-semibold hover:underline">เปิดอีเมลต้นฉบับ ↗</a>` : `<span>${escapeHtml(log.source || '')}</span>`}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="text-slate-400 italic">ไม่มีประวัติอีเมลบันทึกไว้</div>`;
+
+      document.getElementById('closed-modal-body').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] text-slate-400">ผู้รับผิดชอบ (PIC)</div>
+            <div class="font-bold text-slate-800 mt-0.5">${escapeHtml(t.pic)}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] text-slate-400">วันที่ Assign → ปิด SEAT</div>
+            <div class="font-bold text-slate-800 mt-0.5">${formatDateThai(t.startDate)} → ${formatDateThai(closedISO)}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] text-slate-400">ใช้เวลา (Lead Time)</div>
+            <div class="font-bold text-violet-700 mt-0.5">${lead !== null && lead >= 0 ? `${lead} วัน` : '-'}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] text-slate-400">ผล SLA (Due ${formatDateThai(t.dueDate)})</div>
+            <div class="font-bold mt-0.5 ${onTime === null ? 'text-slate-400' : onTime ? 'text-emerald-700' : 'text-rose-700'}">${onTime === null ? '-' : onTime ? 'ทันเวลา' : 'เกินกำหนด'}</div>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-slate-700 uppercase tracking-wider text-[11px]">Checkpoints</h4>
+          <div class="space-y-1.5">${cpHtml}</div>
+        </div>
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-slate-700 uppercase tracking-wider text-[11px]">งานย่อยในโครงการ (Sub-tasks)</h4>
+          <div class="space-y-1.5">${subHtml}</div>
+        </div>
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-slate-700 uppercase tracking-wider text-[11px]">หลักฐานอีเมล &amp; Revision Log</h4>
+          <div class="space-y-1.5">${logHtml}</div>
+        </div>
+        <div class="text-[10px] text-slate-400 pt-1">บันทึกปิดใน SEAT โดย: ${escapeHtml(t.closedBy || '-')} (${escapeHtml(t.closedByEmpId || '-')})</div>
+      `;
+
+      document.getElementById('closed-modal-restore-btn').onclick = () => {
+        closeClosedDetailModal();
+        restoreClosedTask(t.id);
+      };
+      document.getElementById('closed-modal-delete-btn').onclick = () => {
+        closeClosedDetailModal();
+        openDeleteClosedTaskModal(t.id);
+      };
+
+      document.getElementById('closed-detail-modal').classList.remove('hidden');
+    }
+
+    function closeClosedDetailModal() {
+      document.getElementById('closed-detail-modal').classList.add('hidden');
+    }
+
+    // Add Historical Closed Task Modal
+    function openAddClosedTaskModal() {
+      if (!canEdit()) return;
+      refreshPicDropdowns();
+      const todayISO = toDateISO(getThailandNow());
+      document.getElementById('closed-job-id').value = `SEAT-HIST-${String(Math.floor(Math.random() * 9000 + 1000))}`;
+      document.getElementById('closed-job-title').value = '';
+      document.getElementById('closed-job-start').value = todayISO;
+      document.getElementById('closed-job-due').value = todayISO;
+      document.getElementById('closed-job-closed').value = todayISO;
+      document.getElementById('closed-job-link').value = '';
+      document.getElementById('add-closed-task-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('closed-job-id').focus(), 80);
+    }
+
+    function closeAddClosedTaskModal() {
+      document.getElementById('add-closed-task-modal').classList.add('hidden');
+    }
+
+    async function handleCreateClosedTask(e) {
+      e.preventDefault();
+      if (!canEdit()) return;
+
+      const id = document.getElementById('closed-job-id').value.trim();
+      const type = document.getElementById('closed-job-type').value;
+      const title = document.getElementById('closed-job-title').value.trim();
+      const pic = document.getElementById('closed-job-pic').value;
+      const startDate = document.getElementById('closed-job-start').value;
+      const dueDate = document.getElementById('closed-job-due').value || startDate;
+      const closedDate = document.getElementById('closed-job-closed').value;
+      const rawLink = document.getElementById('closed-job-link').value.trim();
+
+      if (!id || !title || !startDate || !closedDate) return;
+      if (rawLink && !/^https?:\/\//i.test(rawLink)) {
+        showToast('กรุณากรอกลิงก์ที่ขึ้นต้นด้วย http:// หรือ https:// เท่านั้น');
+        return;
+      }
+
+      await refreshLatestBeforeWrite();
+      if (closedTasks.some(t => t.id === id) || tasks.some(t => t.id === id)) {
+        showToast(`มีเลขที่งาน "${id}" อยู่ในระบบแล้ว กรุณาตรวจสอบหรือใช้เลขที่ไม่ซ้ำ`);
+        return;
+      }
+
+      const safeLink = sanitizeSafeUrl(rawLink);
+      const lead = calcDaysBetweenISO(startDate, closedDate);
+      const completedDate = closedDate;
+      const cps = getCheckpointsForType(type).map(cp => ({
+        ...cp,
+        done: true,
+        emailLink: safeLink,
+        emailTimestamp: closedDate
+      }));
+
+      const newClosed = {
+        id,
+        title,
+        type,
+        pic,
+        startDate,
+        dueDate,
+        status: 'CLOSED_SEAT',
+        waitingNote: '',
+        completedDate,
+        closedDate,
+        closedBy: currentEditor.name,
+        closedByEmpId: currentEditor.empId,
+        turnaroundDays: (lead !== null && lead >= 0) ? lead : null,
+        wasOnTime: Boolean(dueDate && completedDate <= dueDate),
+        checkpoints: cps,
+        subtasks: [],
+        emailLogs: safeLink || title
+          ? [{
+              stage: 'บันทึกประวัติงานปิดใน SEAT (ย้อนหลัง)',
+              rev: 'DONE',
+              subject: title,
+              timestamp: `${formatDateThai(closedDate)}`,
+              source: `Manual Archive โดย ${currentEditor.empId}`,
+              emailLink: safeLink
+            }]
+          : []
+      };
+
+      closedTasks.unshift(normalizeTask(newClosed));
+      closeAddClosedTaskModal();
+      await persistDatabase(false);
+      refreshResultsDmyDropdowns();
+      renderAll();
+      showToast(`บันทึกงานที่ปิดแล้ว ${id} เข้าประวัติ Results และซิงค์ OneDrive เรียบร้อยแล้ว`);
     }
 
     async function restoreClosedTask(taskId) {
@@ -3964,29 +4651,32 @@
     function exportResultsCsv() {
       if (!canEdit()) return;
       const data = computeResultsData();
+      const basisLabel = data.basis === 'ASSIGNED' ? 'อ้างอิงวันที่ได้รับ Assign' : 'อ้างอิงวันที่ปิดจบใน SEAT';
       const lines = [];
 
-      lines.push([csvCell('Team Task Results Summary Report'), csvCell(`ช่วงเวลา: ${data.bounds.label}`), csvCell(`สร้างเมื่อ: ${formatDateThai(toDateISO(getThailandNow()))}`)].join(','));
+      lines.push([csvCell('Team Task Results Summary Report'), csvCell(basisLabel), csvCell(`ช่วงเวลา: ${data.bounds.label}`), csvCell(`สร้างเมื่อ: ${formatDateThai(toDateISO(getThailandNow()))}`)].join(','));
       lines.push('');
-      lines.push(['PIC', 'Emp ID', 'กำลังทำ (ปัจจุบัน)', 'Waiting (ปัจจุบัน)', 'รอปิด SEAT (ปัจจุบัน)', 'ปิดจบในงวด', 'รวมทั้งหมด (ในงวด)', 'Weighted Load (pt)', 'งานย่อยเสร็จ', 'งานย่อยทั้งหมด', 'On-Time %', 'Overdue (ปัจจุบัน)', 'Avg Lead Time (วัน)', 'Revisions (#REV)'].map(csvCell).join(','));
+      lines.push(['PIC', 'Emp ID', 'กำลังทำ (ปัจจุบัน)', 'Waiting (ปัจจุบัน)', 'รอปิด SEAT (ปัจจุบัน)', 'ปิดใน SEAT แล้ว (งวดนี้)', 'รวม Assign (Active+Closed)', 'Weighted Load (pt)', 'งานย่อยเสร็จ', 'งานย่อยทั้งหมด', 'On-Time %', 'Overdue (ปัจจุบัน)', 'Avg Lead Time (วัน)', 'Revisions (#REV)'].map(csvCell).join(','));
 
       data.scorecard.forEach(r => {
         lines.push([r.pic, r.empId, r.inProg, r.waiting, r.pendingClose, r.closedPeriod, r.totalPeriod, r.weightedLoad, r.subDone, r.subTotal, r.onTimePct !== null ? `${r.onTimePct}%` : '-', r.overdue, r.avgLead !== null ? r.avgLead : '-', r.revs].map(csvCell).join(','));
       });
 
       lines.push('');
-      lines.push(['รายละเอียดรายการงานทั้งหมด (Active + Closed ในงวด)'].map(csvCell).join(','));
-      lines.push(['Record Type', 'Job ID', 'Job Type', 'Title', 'PIC', 'Status', 'Start Date', 'Due Date', 'Completed/Closed Date', 'Lead Time (Days)', 'On-Time', 'Weight (pt)', 'Sub-tasks', 'Revisions (#REV)'].map(csvCell).join(','));
+      lines.push(['รายละเอียดรายการงานทั้งหมด (Active + Closed ใน SEAT ในช่วงที่เลือก)'].map(csvCell).join(','));
+      lines.push(['Record Type', 'Job ID', 'Job Type', 'Title', 'PIC', 'Status', 'Start Date (Assign)', 'Due Date', 'Completed/Closed Date', 'Lead Time (Days)', 'On-Time', 'Weight (pt)', 'Sub-tasks', 'Revisions (#REV)'].map(csvCell).join(','));
 
       data.combinedInPeriod.forEach(t => {
-        const isClosed = Boolean(t.closedDate);
+        const isClosed = Boolean(t._isClosed);
         const comp = inferCompletedDateISO(t);
         const lead = Number.isFinite(t.turnaroundDays) ? t.turnaroundDays : calcDaysBetweenISO(t.startDate, comp);
-        const onTime = typeof t.wasOnTime === 'boolean' ? (t.wasOnTime ? 'YES' : 'NO') : (t.dueDate && comp ? (comp <= t.dueDate ? 'YES' : 'NO') : '-');
+        const onTime = isClosed || t.status === 'PENDING_CLOSE'
+          ? (typeof t.wasOnTime === 'boolean' ? (t.wasOnTime ? 'YES' : 'NO') : (t.dueDate && comp ? (comp <= t.dueDate ? 'YES' : 'NO') : '-'))
+          : '-';
         const subLen = Array.isArray(t.subtasks) ? t.subtasks.length : 0;
         const subDone = Array.isArray(t.subtasks) ? t.subtasks.filter(s => s && s.done).length : 0;
         lines.push([
-          isClosed ? 'CLOSED' : 'ACTIVE',
+          isClosed ? 'CLOSED_SEAT' : 'ACTIVE',
           t.id,
           t.type,
           t.title,
@@ -4205,6 +4895,13 @@
           `;
         }).join('');
       }
+    }
+
+    async function archiveActiveTaskFromDrawer() {
+      if (!canEdit() || !activeDrawerTaskId) return;
+      const taskId = activeDrawerTaskId;
+      closeDrawer();
+      await markLegacyClosed(taskId, false);
     }
 
     async function handleAddSubtask(e) {
@@ -4567,6 +5264,7 @@
       tasks.unshift(newTask);
       closeAddTaskModal();
       await persistDatabase(false);
+      refreshResultsDmyDropdowns();
       renderAll();
       showToast(`สร้างงาน ${id} (${type}) และแตก Process Checkpoints อัตโนมัติแล้ว`);
     }
@@ -4589,7 +5287,7 @@
               <div class="text-[11px] text-slate-600 truncate">${escapeHtml(t.title)}</div>
             </div>
             ${isEditor
-              ? `<button onclick="markLegacyClosed('${escapeHtml(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 shrink-0 cursor-pointer">ปิดใน SEAT แล้ว</button>`
+              ? `<button onclick="markLegacyClosed('${escapeHtml(t.id)}', true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 shrink-0 cursor-pointer">ปิดใน SEAT แล้ว</button>`
               : `<span class="text-[10px] text-emerald-700 font-semibold shrink-0">รอปิดใน SEAT</span>`
             }
           </div>
@@ -4606,7 +5304,7 @@
       document.getElementById('eod-modal').classList.add('hidden');
     }
 
-    async function markLegacyClosed(taskId) {
+    async function markLegacyClosed(taskId, reopenEodModal = true) {
       if (!canEdit()) return;
       await refreshLatestBeforeWrite();
       const target = tasks.find(t => t.id === taskId);
@@ -4633,8 +5331,9 @@
       tasks = tasks.filter(t => t.id !== taskId);
 
       await persistDatabase(false);
+      refreshResultsDmyDropdowns();
       renderAll();
-      openEodModal();
+      if (reopenEodModal) openEodModal();
       showToast(`ปิดงาน ${taskId} และเก็บประวัติเข้าหน้าสรุปผล (Results) เรียบร้อยแล้ว`);
     }
 
@@ -4739,6 +5438,7 @@
       }
 
       refreshPicDropdowns();
+      refreshResultsDmyDropdowns();
       syncFilterBannerUI();
       updatePermissionsUI();
       updateOneDriveStatusUI();
