@@ -48,6 +48,46 @@
       animation: bellRing 1.8s ease-in-out infinite;
       transform-origin: top center;
     }
+    .print-only {
+      display: none;
+    }
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header,
+      #onedrive-reconnect-banner,
+      #kpi-main-section,
+      #view-switcher-row,
+      #view-overview,
+      #view-timeline,
+      #task-drawer,
+      #drawer-backdrop,
+      #toast-container,
+      .no-print {
+        display: none !important;
+      }
+      #view-results {
+        display: block !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-break-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
@@ -189,7 +229,7 @@
   <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6">
 
     <!-- KPI SUMMARY CARDS -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <section id="kpi-main-section" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
         <div>
           <p class="text-xs font-medium text-slate-500">งานที่มีทั้งหมด</p>
@@ -236,18 +276,23 @@
     </section>
 
     <!-- VIEW SWITCHER TABS & ACTIVE PIC FILTER BANNER -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div id="view-switcher-row" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2.5">
-        <div class="inline-flex bg-slate-200/70 p-1 rounded-xl w-fit">
+        <div class="inline-flex flex-wrap bg-slate-200/70 p-1 rounded-xl w-fit gap-0.5">
           <button id="tab-btn-overview" onclick="switchView('overview')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer">
             <i class="fa-solid fa-chart-column mr-1.5"></i>ภาพรวมภาระงาน & รายการงาน
           </button>
           <button id="tab-btn-timeline" onclick="switchView('timeline')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
             <i class="fa-solid fa-bars-staggered mr-1.5"></i>ไทม์ไลน์กำหนดส่ง
           </button>
+          <button id="tab-btn-results" onclick="switchView('results')" class="hidden editor-only px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-chart-pie text-emerald-600"></i>
+            <span>สรุปผล (Results)</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Editor</span>
+          </button>
         </div>
 
-        <!-- Team vs Personal Scope Switcher (Shown only when logged in) -->
+        <!-- Team vs Personal Scope Switcher (Shown only when logged in & not on Results) -->
         <div id="scope-switcher-bar" class="hidden inline-flex items-center bg-indigo-100/80 p-1 rounded-xl border border-indigo-200 w-fit">
           <button id="scope-btn-team" onclick="setViewScope('team')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer inline-flex items-center gap-1.5">
             <i class="fa-solid fa-users"></i>
@@ -383,6 +428,320 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW 3: EXECUTIVE RESULTS (EDITOR-ONLY) ==================== -->
+    <section id="view-results" class="hidden space-y-6">
+      <!-- Print-Only Executive Report Header -->
+      <div id="results-print-header" class="print-only pb-3 border-b-2 border-slate-800 mb-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl font-bold text-slate-900">Team Performance &amp; Workload Summary Report</h1>
+            <p id="results-print-subtitle" class="text-xs text-slate-600 mt-0.5">รายงานสรุปภาระงานและผลการดำเนินงานทีม SEAT</p>
+          </div>
+          <div id="results-print-date" class="text-right text-xs text-slate-500"></div>
+        </div>
+      </div>
+
+      <!-- Results Header & Control Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
+                  <i class="fa-solid fa-chart-pie"></i>
+                </span>
+                <span>สรุปผลการดำเนินงาน &amp; วิเคราะห์ภาระงานทีม (Results)</span>
+              </h2>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <i class="fa-solid fa-shield-halved mr-1"></i>เฉพาะผู้มีสิทธิ์แก้ไข
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+              รวมงานที่ดำเนินการอยู่ (<span class="font-mono">tasks</span>) และงานที่ปิดจบใน SEAT แล้ว (<span class="font-mono">closedTasks</span>) เพื่อใช้ติดตามทีมและนำเสนอผู้จัดการ
+            </p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="toggleResultsWeightPanel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-violet-50 text-violet-800 border border-violet-200 hover:bg-violet-100 transition cursor-pointer">
+              <i class="fa-solid fa-sliders"></i>
+              <span>ตั้งค่าน้ำหนักงาน (W00–W09)</span>
+            </button>
+            <button type="button" onclick="exportResultsCsv()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-xs cursor-pointer">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>Export CSV (Excel)</span>
+            </button>
+            <button type="button" onclick="printResultsReport()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition shadow-xs cursor-pointer">
+              <i class="fa-solid fa-print"></i>
+              <span>พิมพ์ / บันทึก PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters Row -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-100">
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+            <i class="fa-regular fa-calendar-days text-indigo-600"></i>
+            <span>ช่วงเวลา (งวดผลงาน):</span>
+          </div>
+          <select id="results-period" onchange="onResultsPeriodChange()" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 cursor-pointer font-medium">
+            <option value="ALL">ข้อมูลทั้งหมด (All Time)</option>
+            <option value="THIS_MONTH">เดือนนี้ (This Month)</option>
+            <option value="LAST_MONTH">เดือนที่ผ่านมา (Last Month)</option>
+            <option value="LAST_90">90 วันล่าสุด</option>
+            <option value="THIS_YEAR">ปีนี้ (Year to Date)</option>
+            <option value="CUSTOM">กำหนดช่วงวันที่เอง</option>
+          </select>
+
+          <div id="results-custom-dates" class="hidden flex items-center gap-1.5">
+            <input type="date" id="results-date-start" onchange="renderResults()" class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+            <span class="text-xs text-slate-400">ถึง</span>
+            <input type="date" id="results-date-end" onchange="renderResults()" class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 sm:ml-2">
+            <i class="fa-regular fa-user text-indigo-600"></i>
+            <span>กรอง PIC:</span>
+          </div>
+          <select id="results-filter-pic" onchange="renderResults()" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 cursor-pointer font-medium">
+            <option value="ALL">สมาชิกทุกคน (All Team)</option>
+          </select>
+
+          <span id="results-period-badge" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-medium border border-indigo-100 ml-auto">
+            กำลังแสดงข้อมูลทั้งหมด
+          </span>
+        </div>
+
+        <!-- Collapsible Weighted Load Config Panel -->
+        <div id="results-weight-panel" class="hidden p-4 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-bold text-violet-950">ตั้งค่าน้ำหนักคะแนนความยาก/เวลาของงานแต่ละประเภท (Weighted Load Score)</h4>
+              <p class="text-[11px] text-violet-800">ช่วยสะท้อน "ความหนักงานจริง" ได้แม่นยำกว่าการนับแค่จำนวนใบ (เช่น W04/W09 ที่มี 2 ขั้นตอนควรได้คะแนนสูงกว่า W00)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="resetDefaultJobWeights()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                คืนค่าเริ่มต้น
+              </button>
+              <button type="button" onclick="saveJobWeights()" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-violet-600 text-white hover:bg-violet-700 cursor-pointer">
+                <i class="fa-solid fa-floppy-disk mr-1"></i>บันทึกน้ำหนัก &amp; คำนวณใหม่
+              </button>
+            </div>
+          </div>
+          <div id="results-weight-inputs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Automated Executive Insights Banner -->
+      <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-sky-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm print-break-avoid">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-xs sm:text-sm font-bold flex items-center gap-2 text-amber-300">
+            <i class="fa-solid fa-lightbulb"></i>
+            <span>สรุปประเด็นสำคัญอัตโนมัติ (Key Takeaways สำหรับรายงาน Manager)</span>
+          </h3>
+          <span id="results-team-avg-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/15 text-sky-100 font-semibold">
+            โหลดเฉลี่ยทีม: -
+          </span>
+        </div>
+        <div id="results-insights-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- 6 Executive KPI Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5 print-break-avoid">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+          <p class="text-[11px] font-semibold text-slate-500">ปริมาณงานทั้งหมด (ในงวด)</p>
+          <h3 id="res-kpi-volume" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
+          <p id="res-kpi-volume-sub" class="text-[10px] text-slate-400 mt-0.5">ค้าง 0 • ปิดจบ 0</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+          <p class="text-[11px] font-semibold text-slate-500">งานกำลังทำ &amp; น้ำหนักรวม</p>
+          <h3 id="res-kpi-active-weight" class="text-2xl font-bold text-indigo-600 mt-1">0</h3>
+          <p id="res-kpi-active-sub" class="text-[10px] text-slate-400 mt-0.5">คะแนนภาระงานปัจจุบัน (pt)</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+          <p class="text-[11px] font-semibold text-slate-500">เสร็จ / ปิดจบ (ในงวด)</p>
+          <h3 id="res-kpi-completed" class="text-2xl font-bold text-emerald-600 mt-1">0</h3>
+          <p id="res-kpi-completed-sub" class="text-[10px] text-slate-400 mt-0.5">รอปิด SEAT 0 • ปิดแล้ว 0</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+          <p class="text-[11px] font-semibold text-slate-500">ส่งงานทันกำหนด (On-Time)</p>
+          <h3 id="res-kpi-ontime" class="text-2xl font-bold text-sky-600 mt-1">-</h3>
+          <p id="res-kpi-ontime-sub" class="text-[10px] text-slate-400 mt-0.5">เป้าหมาย ≥ 90%</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+          <p class="text-[11px] font-semibold text-slate-500">เวลาปิดงานเฉลี่ย (Lead Time)</p>
+          <h3 id="res-kpi-leadtime" class="text-2xl font-bold text-violet-600 mt-1">-</h3>
+          <p id="res-kpi-leadtime-sub" class="text-[10px] text-slate-400 mt-0.5">วัน (รับงาน → เสร็จ)</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+          <p class="text-[11px] font-semibold text-slate-500">คอขวด / แก้ไข (#REV)</p>
+          <h3 id="res-kpi-bottleneck" class="text-2xl font-bold text-rose-600 mt-1">0</h3>
+          <p id="res-kpi-bottleneck-sub" class="text-[10px] text-slate-400 mt-0.5">Waiting 0 • #REV 0</p>
+        </div>
+      </div>
+
+      <!-- Charts Row 1: PIC Load vs Throughput & Job Type Distribution -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 print-break-avoid">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">เปรียบเทียบภาระงาน &amp; ผลงานรายบุคคล (PIC Load vs Output)</h3>
+              <p class="text-[11px] text-slate-500">ดูทั้งงานค้างปัจจุบัน (กำลังทำ / Waiting) และผลงานที่เสร็จ/ปิดจบในงวดที่เลือก</p>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[300px]">
+            <canvas id="resultsPicChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-sm font-bold text-slate-900">สัดส่วนงานตามประเภท SEAT (W00–W09)</h3>
+            <p class="text-[11px] text-slate-500">ดูว่างานประเภทใดกินกำลังคนทีมมากที่สุดในช่วงเวลาที่เลือก</p>
+          </div>
+          <div class="relative flex-1 min-h-[300px]">
+            <canvas id="resultsTypeChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row 2: Monthly Trend & PIC x Job Type Matrix Heatmap -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 print-break-avoid">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-sm font-bold text-slate-900">เทรนด์งานเข้า vs ปิดจบ (6 เดือนล่าสุด)</h3>
+            <p class="text-[11px] text-slate-500">ใช้วิเคราะห์แนวโน้มปริมาณงานเพื่อวางแผนกำลังคน (Capacity Planning)</p>
+          </div>
+          <div class="relative flex-1 min-h-[260px]">
+            <canvas id="resultsTrendChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">ตารางกระจายงานตามความถนัด (PIC × Job Type Matrix)</h3>
+              <p class="text-[11px] text-slate-500">นับรวมงานทั้งหมดในช่วงที่เลือก — สีเข้มแสดงจุดที่งานกระจุกตัวสูง (เสี่ยง Bus Factor หากคนเดียวถือหมด)</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-center border-collapse text-xs">
+              <thead id="results-matrix-head"></thead>
+              <tbody id="results-matrix-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PIC Performance & Weighted Load Scorecard Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print-break-avoid">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">ตารางสรุปผลงาน &amp; ภาระงานรายบุคคล (PIC Performance Scorecard)</h3>
+            <p class="text-[11px] text-slate-500">เรียงจากคะแนนภาระงานปัจจุบัน (Weighted Load) สูงสุดลงล่าง • คะแนนคำนวณจากงานกำลังทำ (100%) และงาน Waiting (40% ของน้ำหนัก)</p>
+          </div>
+          <span class="text-[11px] text-slate-500">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1"></span>โหลดสูงกว่าเฉลี่ย
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 ml-2 mr-1"></span>สมดุล/ว่างรับเพิ่ม
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4 font-semibold">ผู้รับผิดชอบ (PIC)</th>
+                <th class="py-3 px-3 font-semibold text-center">สถานะโหลด</th>
+                <th class="py-3 px-3 font-semibold text-center text-indigo-700">กำลังทำ<br><span class="text-[9px] font-normal">(ปัจจุบัน)</span></th>
+                <th class="py-3 px-3 font-semibold text-center text-amber-700">Waiting<br><span class="text-[9px] font-normal">(ปัจจุบัน)</span></th>
+                <th class="py-3 px-3 font-semibold text-center text-emerald-700">รอปิด SEAT<br><span class="text-[9px] font-normal">(ปัจจุบัน)</span></th>
+                <th class="py-3 px-3 font-semibold text-center text-sky-700">ปิดแล้ว<br><span class="text-[9px] font-normal">(ในงวด)</span></th>
+                <th class="py-3 px-3 font-semibold text-center">รวมทั้งหมด<br><span class="text-[9px] font-normal">(ในงวด)</span></th>
+                <th class="py-3 px-3 font-semibold text-center text-violet-700">Weighted Load<br><span class="text-[9px] font-normal">(คะแนนปัจจุบัน)</span></th>
+                <th class="py-3 px-3 font-semibold text-center">งานย่อย<br><span class="text-[9px] font-normal">(เสร็จ/ทั้งหมด)</span></th>
+                <th class="py-3 px-3 font-semibold text-center">On-Time %</th>
+                <th class="py-3 px-3 font-semibold text-center text-rose-700">Overdue<br><span class="text-[9px] font-normal">(ปัจจุบัน)</span></th>
+                <th class="py-3 px-3 font-semibold text-center">เฉลี่ย (วัน)</th>
+                <th class="py-3 px-3 font-semibold text-center">#REV</th>
+              </tr>
+            </thead>
+            <tbody id="results-scorecard-body" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="results-scorecard-foot" class="bg-slate-50 border-t-2 border-slate-200 font-bold text-slate-800"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bottleneck & Escalation Watchlist -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 print-break-avoid">
+        <div class="bg-white rounded-2xl border border-rose-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 bg-rose-50 border-b border-rose-200 flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-rose-900 flex items-center gap-2">
+              <i class="fa-solid fa-fire text-rose-600"></i>
+              <span>งานเกินกำหนด / เร่งด่วนสูงสุด (Overdue &amp; Critical)</span>
+            </h3>
+            <span id="results-overdue-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">0</span>
+          </div>
+          <div id="results-overdue-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-amber-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-amber-950 flex items-center gap-2">
+              <i class="fa-solid fa-hourglass-half text-amber-600"></i>
+              <span>งานรอโรงงาน / MEBS ค้างนาน (Waiting Aging)</span>
+            </h3>
+            <span id="results-waiting-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">0</span>
+          </div>
+          <div id="results-waiting-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Archived Closed Tasks History -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print-break-avoid">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-box-archive text-sky-600"></i>
+              <span>ประวัติงานที่ปิดจบในระบบ SEAT แล้ว (Archived History)</span>
+              <span id="results-closed-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">0</span>
+            </h3>
+            <p class="text-[11px] text-slate-500">นับจากนี้ทุกครั้งที่กด "ปิดใน SEAT แล้ว" ระบบจะย้ายมาเก็บสถิติที่นี่อัตโนมัติ (ไม่ลบข้อมูลทิ้งถาวร)</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="results-closed-search" oninput="renderResults()" type="text" placeholder="ค้นหาประวัติงานที่ปิด..." class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 w-44 sm:w-56" />
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 bg-slate-50 z-10">
+              <tr class="text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4 font-semibold">Job ID / ประเภท</th>
+                <th class="py-3 px-4 font-semibold">ชื่องาน / โครงการ</th>
+                <th class="py-3 px-3 font-semibold">PIC</th>
+                <th class="py-3 px-3 font-semibold text-center">วันรับ → วันปิด</th>
+                <th class="py-3 px-3 font-semibold text-center">ใช้เวลา (วัน)</th>
+                <th class="py-3 px-3 font-semibold text-center">ผล SLA</th>
+                <th class="py-3 px-3 font-semibold text-center">งานย่อย / #REV</th>
+                <th class="py-3 px-4 font-semibold text-right no-print">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="results-closed-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ==================== SLIDE-OVER DRAWER: TASK DETAIL, CHECKPOINTS, SUB-TASKS & EMAIL LOGS ==================== -->
@@ -444,7 +803,7 @@
         </div>
       </div>
 
-      <!-- ==================== NEW: PROJECT SUB-TASKS (PIC & EDITOR) ==================== -->
+      <!-- ==================== PROJECT SUB-TASKS (PIC & EDITOR) ==================== -->
       <div id="drawer-subtasks-section" class="pt-1 border-t border-slate-100">
         <div class="flex items-center justify-between gap-2 mb-2.5 pt-3">
           <div>
@@ -556,7 +915,7 @@
     </div>
   </aside>
 
-  <!-- ==================== MODAL: CONFIRM DELETE TASK / SUB-TASK (CUSTOM MODAL) ==================== -->
+  <!-- ==================== MODAL: CONFIRM DELETE TASK / SUB-TASK / ARCHIVED (CUSTOM MODAL) ==================== -->
   <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between">
@@ -977,6 +1336,40 @@
       return Math.round((target - today) / (1000 * 60 * 60 * 24));
     }
 
+    function calcDaysBetweenISO(startISO, endISO) {
+      if (!startISO || !endISO || !String(startISO).includes('-') || !String(endISO).includes('-')) return null;
+      const [sy, sm, sd] = String(startISO).split('-').map(Number);
+      const [ey, em, ed] = String(endISO).split('-').map(Number);
+      if (!sy || !sm || !sd || !ey || !em || !ed) return null;
+      const start = new Date(sy, sm - 1, sd);
+      const end = new Date(ey, em - 1, ed);
+      return Math.round((end - start) / (1000 * 60 * 60 * 24));
+    }
+
+    function parseAnyDateToISO(rawStr) {
+      if (!rawStr) return '';
+      const s = String(rawStr).trim();
+      const isoMatch = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+
+      const slashMatch = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (slashMatch) {
+        let y = Number(slashMatch[3]);
+        if (y > 2400) y -= 543;
+        return `${y}-${String(slashMatch[2]).padStart(2, '0')}-${String(slashMatch[1]).padStart(2, '0')}`;
+      }
+
+      const thMonths = { 'ม.ค.': 1, 'ก.พ.': 2, 'มี.ค.': 3, 'เม.ย.': 4, 'พ.ค.': 5, 'มิ.ย.': 6, 'ก.ค.': 7, 'ส.ค.': 8, 'ก.ย.': 9, 'ต.ค.': 10, 'พ.ย.': 11, 'ธ.ค.': 12 };
+      const thMatch = s.match(/(\d{1,2})\s+(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s+(\d{4})/);
+      if (thMatch) {
+        let y = Number(thMatch[3]);
+        if (y > 2400) y -= 543;
+        const m = thMonths[thMatch[2]];
+        return `${y}-${String(m).padStart(2, '0')}-${String(thMatch[1]).padStart(2, '0')}`;
+      }
+      return '';
+    }
+
     function updateRealTimeClock() {
       const bkk = getThailandNow();
       const hh = String(bkk.getHours()).padStart(2, '0');
@@ -1042,6 +1435,8 @@
     // ==================== 3. RBAC, SEAT TEMPLATES & ONEDRIVE REAL-TIME SYNC ====================
     const STORAGE_KEY_EDITORS = 'team_dashboard_employees_v4';
     const STORAGE_KEY_TASKS = 'team_dashboard_tasks_v3';
+    const STORAGE_KEY_CLOSED = 'team_dashboard_closed_tasks_v1';
+    const STORAGE_KEY_WEIGHTS = 'team_dashboard_job_weights_v1';
     const STORAGE_KEY_NOTIFS = 'team_dashboard_notifications_v1';
     const STORAGE_KEY_SYNC_MS = 'team_dashboard_sync_interval_ms';
     const SESSION_KEY_AUTH_EMP = 'team_dashboard_session_emp_id_v1';
@@ -1092,6 +1487,31 @@
       ]
     };
 
+    const JOB_CODE_ORDER = ['W00', 'W01', 'W02', 'W04', 'W05', 'W06', 'W08', 'W09'];
+    const DEFAULT_JOB_WEIGHTS = {
+      W00: 1.0,
+      W01: 1.5,
+      W02: 1.5,
+      W04: 3.0,
+      W05: 2.0,
+      W06: 2.0,
+      W08: 1.5,
+      W09: 2.5
+    };
+
+    function getJobCode(typeStr) {
+      const upper = String(typeStr || '').toUpperCase();
+      const matched = JOB_CODE_ORDER.find(code => upper.includes(code));
+      return matched || 'OTHER';
+    }
+
+    function getJobWeight(typeStr) {
+      const code = getJobCode(typeStr);
+      const val = Number(jobWeights[code]);
+      if (Number.isFinite(val) && val > 0) return val;
+      return DEFAULT_JOB_WEIGHTS[code] || 1.0;
+    }
+
     function getCheckpointsForType(typeStr) {
       const key = String(typeStr || '').trim();
       if (PROCESS_TEMPLATES[key]) {
@@ -1113,7 +1533,6 @@
       const parts = cleaned.split(/[;,]/).map(s => s.trim().toLowerCase()).filter(Boolean);
       const entries = Object.values(registeredEmployees || {});
 
-      // 1. ตรงกับอีเมลหรือชื่อเต็มเป๊ะ
       for (const part of parts) {
         const matched = entries.find(emp =>
           (emp.email && emp.email.trim().toLowerCase() === part) ||
@@ -1122,14 +1541,12 @@
         if (matched) return matched.name;
       }
 
-      // 2. มีอีเมลหรือชื่อเต็มซ่อนอยู่ในข้อความ เช่น "PRIN PRINYARUX (MR)(Prin)"
       const containsMatch = entries.find(emp =>
         (emp.email && lowerFull.includes(emp.email.trim().toLowerCase())) ||
         (emp.name && lowerFull.includes(emp.name.trim().toLowerCase()))
       );
       if (containsMatch) return containsMatch.name;
 
-      // 3. เทียบเฉพาะชื่อจริง (First Name) กรณีในเมลเขียนแค่ชื่อเล่น/ชื่อจริง
       const firstNameMatch = entries.find(emp => {
         if (!emp.name) return false;
         const firstName = emp.name.trim().split(/\s+/)[0].toLowerCase();
@@ -1140,8 +1557,6 @@
       return cleaned;
     }
 
-    // แปลงลิงก์ Outlook Web ให้ใช้ Home Realm Discovery (?realm=mitsubishielevator.co.th)
-    // เพื่อบังคับข้ามบัญชีมหาวิทยาลัย (@dome.tu.ac.th) และเด้งเข้าหน้า Login ของบริษัทโดยตรง
     function formatCompanyOutlookUrl(rawUrl) {
       if (!rawUrl) return '';
       const url = String(rawUrl).trim();
@@ -1179,6 +1594,48 @@
       return '';
     }
 
+    function getTaskRevisionCount(task) {
+      if (!task || !Array.isArray(task.emailLogs)) return 0;
+      return task.emailLogs.filter(l => l && /^REV(\.[1-9]\d*)?$/i.test(String(l.rev || '').trim())).length;
+    }
+
+    function inferCompletedDateISO(task) {
+      if (!task) return '';
+      if (task.completedDate && parseAnyDateToISO(task.completedDate)) {
+        return parseAnyDateToISO(task.completedDate);
+      }
+      if (Array.isArray(task.checkpoints)) {
+        const cpDates = task.checkpoints.map(cp => parseAnyDateToISO(cp && cp.emailTimestamp)).filter(Boolean).sort();
+        if (cpDates.length > 0) return cpDates[cpDates.length - 1];
+      }
+      if (Array.isArray(task.emailLogs)) {
+        const logDates = task.emailLogs
+          .filter(l => l && /^(DONE|REG|TEAMS-CHECK)$/i.test(String(l.rev || '').trim()))
+          .map(l => parseAnyDateToISO(l.timestamp))
+          .filter(Boolean)
+          .sort();
+        if (logDates.length > 0) return logDates[logDates.length - 1];
+      }
+      if (task.closedDate) return parseAnyDateToISO(task.closedDate);
+      return '';
+    }
+
+    function inferWaitingSinceISO(task) {
+      if (!task) return '';
+      if (task.waitingSince && parseAnyDateToISO(task.waitingSince)) {
+        return parseAnyDateToISO(task.waitingSince);
+      }
+      if (Array.isArray(task.emailLogs)) {
+        const waitLogs = task.emailLogs
+          .filter(l => l && /^WAIT(ING)?$/i.test(String(l.rev || '').trim()))
+          .map(l => parseAnyDateToISO(l.timestamp))
+          .filter(Boolean)
+          .sort();
+        if (waitLogs.length > 0) return waitLogs[0];
+      }
+      return parseAnyDateToISO(task.startDate);
+    }
+
     function normalizeTask(t) {
       const copy = { ...t };
       copy.pic = resolvePicName(copy.pic);
@@ -1195,13 +1652,18 @@
     }
 
     let registeredEmployees = loadStoredEmployees();
+    let jobWeights = loadStoredJobWeights();
     let currentEditor = null;
     let selectedPicFilter = null;
     let activeView = 'overview';
     let activeDrawerTaskId = null;
     let pendingDeleteTaskId = null;
     let pendingDeleteSubtask = null;
+    let pendingDeleteClosedId = null;
     let workloadChartInstance = null;
+    let resultsPicChartInstance = null;
+    let resultsTypeChartInstance = null;
+    let resultsTrendChartInstance = null;
     let simulatedSyncCounter = 1;
 
     // OneDrive Direct File Sync & Real-Time Watcher State
@@ -1215,6 +1677,7 @@
     let syncIntervalMs = Number(localStorage.getItem(STORAGE_KEY_SYNC_MS)) || 5000;
 
     let tasks = [];
+    let closedTasks = [];
     let notifications = [];
 
     function loadStoredEmployees() {
@@ -1232,11 +1695,30 @@
       return JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
     }
 
+    function loadStoredJobWeights() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_WEIGHTS);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            return { ...DEFAULT_JOB_WEIGHTS, ...parsed };
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to load job weights:', err);
+      }
+      return { ...DEFAULT_JOB_WEIGHTS };
+    }
+
     function saveLocalCache() {
       try {
         localStorage.setItem(STORAGE_KEY_EDITORS, JSON.stringify(registeredEmployees));
+        localStorage.setItem(STORAGE_KEY_WEIGHTS, JSON.stringify(jobWeights));
         if (Array.isArray(tasks)) {
           localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify(tasks));
+        }
+        if (Array.isArray(closedTasks)) {
+          localStorage.setItem(STORAGE_KEY_CLOSED, JSON.stringify(closedTasks));
         }
         if (Array.isArray(notifications)) {
           localStorage.setItem(STORAGE_KEY_NOTIFS, JSON.stringify(notifications));
@@ -1249,12 +1731,14 @@
     function buildDatabasePayload() {
       const bkk = getThailandNow();
       return {
-        version: '2.8',
+        version: '2.9',
         storage: 'OneDrive Direct File Sync (Real-Time)',
         updatedAt: bkk.toISOString(),
         updatedBy: currentEditor ? `${currentEditor.empId} (${currentEditor.name})` : 'System',
         employees: registeredEmployees,
+        jobWeights: jobWeights,
         tasks: tasks,
+        closedTasks: closedTasks,
         notifications: notifications
       };
     }
@@ -1267,7 +1751,6 @@
       return false;
     }
 
-    // อ่านไฟล์ OneDrive ล่าสุดก่อนเขียนทับ เพื่อลดโอกาสทับข้อมูลจาก Flow 1/4 หรือเพื่อนในทีม
     async function refreshLatestBeforeWrite() {
       if (!oneDriveFileHandle) return;
       try {
@@ -1280,8 +1763,14 @@
             if (parsed && Array.isArray(parsed.tasks)) {
               tasks = parsed.tasks.map(normalizeTask);
             }
+            if (parsed && Array.isArray(parsed.closedTasks)) {
+              closedTasks = parsed.closedTasks.map(normalizeTask);
+            }
             if (parsed && Array.isArray(parsed.notifications)) {
               notifications = parsed.notifications;
+            }
+            if (parsed && parsed.jobWeights && typeof parsed.jobWeights === 'object') {
+              jobWeights = { ...DEFAULT_JOB_WEIGHTS, ...parsed.jobWeights };
             }
             lastLoadedFileSignature = sig;
           }
@@ -1515,8 +2004,14 @@
           registeredEmployees = merged;
         }
       }
+      if (data.jobWeights && typeof data.jobWeights === 'object') {
+        jobWeights = { ...DEFAULT_JOB_WEIGHTS, ...data.jobWeights };
+      }
       if (Array.isArray(data.tasks)) {
         tasks = data.tasks.map(normalizeTask);
+      }
+      if (Array.isArray(data.closedTasks)) {
+        closedTasks = data.closedTasks.map(normalizeTask);
       }
       if (Array.isArray(data.notifications)) {
         notifications = data.notifications;
@@ -1774,13 +2269,24 @@
     }
 
     function refreshPicDropdowns() {
-      const select = document.getElementById('new-job-pic');
-      if (!select) return;
-      const currentVal = select.value;
       const members = getTeamMembers();
-      select.innerHTML = members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.empId)})</option>`).join('');
-      if (currentVal && members.some(m => m.name === currentVal)) {
-        select.value = currentVal;
+      const select = document.getElementById('new-job-pic');
+      if (select) {
+        const currentVal = select.value;
+        select.innerHTML = members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.empId)})</option>`).join('');
+        if (currentVal && members.some(m => m.name === currentVal)) {
+          select.value = currentVal;
+        }
+      }
+
+      const resSelect = document.getElementById('results-filter-pic');
+      if (resSelect) {
+        const cur = resSelect.value || 'ALL';
+        resSelect.innerHTML = `<option value="ALL">สมาชิกทุกคน (All Team)</option>` +
+          members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.empId)})</option>`).join('');
+        if (cur === 'ALL' || members.some(m => m.name === cur)) {
+          resSelect.value = cur;
+        }
       }
     }
 
@@ -1800,6 +2306,9 @@
       if (!isEditor) {
         const dropdown = document.getElementById('notif-dropdown');
         if (dropdown) dropdown.classList.add('hidden');
+        if (activeView === 'results') {
+          switchView('overview');
+        }
       }
 
       if (authed && isEditor) {
@@ -1838,7 +2347,7 @@
       const myNameEl = document.getElementById('scope-my-name');
       if (!bar || !btnTeam || !btnPersonal) return;
 
-      if (!isAuthenticated()) {
+      if (!isAuthenticated() || activeView === 'results') {
         bar.classList.add('hidden');
         return;
       }
@@ -1876,6 +2385,11 @@
       const resetBtn = document.getElementById('btn-reset-chart');
       const subtitle = document.getElementById('chart-subtitle');
 
+      if (activeView === 'results') {
+        if (banner) banner.classList.add('hidden');
+        return;
+      }
+
       if (selectedPicFilter) {
         if (banner) banner.classList.remove('hidden');
         if (nameEl) nameEl.textContent = selectedPicFilter;
@@ -1908,7 +2422,7 @@
       Object.entries(registeredEmployees).forEach(([empId, info]) => {
         const li = document.createElement('li');
         const permLabel = info.canEdit
-          ? '<span class="text-emerald-700 font-semibold">แก้ไข + ซิงค์ OneDrive</span>'
+          ? '<span class="text-emerald-700 font-semibold">แก้ไข + หน้า Results + ซิงค์ OneDrive</span>'
           : '<span class="text-sky-700">ดูข้อมูล + เพิ่มงานย่อยของตนเอง</span>';
         li.innerHTML = `<strong class="font-mono text-indigo-700">${escapeHtml(empId)}</strong> — ${escapeHtml(info.name)} <span class="text-slate-400">(${permLabel})</span>`;
         listEl.appendChild(li);
@@ -1939,7 +2453,7 @@
       renderAll();
 
       if (emp.canEdit) {
-        showToast(`ยืนยันตัวตนสำเร็จ: ${emp.name} (${inputId}) — ปลดล็อกสิทธิ์แก้ไข & เชื่อมต่อ OneDrive แล้ว`);
+        showToast(`ยืนยันตัวตนสำเร็จ: ${emp.name} (${inputId}) — ปลดล็อกสิทธิ์แก้ไข & หน้าสรุปผล (Results) แล้ว`);
       } else {
         showToast(`ยืนยันตัวตนสำเร็จ: ${emp.name} (${inputId}) — สามารถเพิ่มงานย่อยเฉพาะงานของคุณและซิงค์ OneDrive ได้แล้ว`);
       }
@@ -1962,6 +2476,9 @@
         console.warn('sessionStorage remove failed:', err);
       }
       dismissReconnectBanner();
+      if (activeView === 'results') {
+        switchView('overview');
+      }
       syncFilterBannerUI();
       updatePermissionsUI();
       renderAll();
@@ -2052,6 +2569,7 @@
       const roleLabel = grantEdit ? 'Authorized Editor' : 'Team Member';
       registeredEmployees[empId] = { name: fullName, email, role: roleLabel, canEdit: grantEdit };
       tasks = tasks.map(normalizeTask);
+      closedTasks = closedTasks.map(normalizeTask);
 
       await persistDatabase(false);
       refreshPicDropdowns();
@@ -2085,24 +2603,49 @@
 
     // ==================== 6. VIEW SWITCHING & FILTERING ====================
     function switchView(view) {
+      if (view === 'results' && !canEdit()) {
+        showToast('หน้าสรุปผล (Results) สงวนสิทธิ์เฉพาะผู้มีสิทธิ์แก้ไขเท่านั้น');
+        return;
+      }
+
       activeView = view;
       const ov = document.getElementById('view-overview');
       const tl = document.getElementById('view-timeline');
+      const rs = document.getElementById('view-results');
       const btnOv = document.getElementById('tab-btn-overview');
       const btnTl = document.getElementById('tab-btn-timeline');
+      const btnRs = document.getElementById('tab-btn-results');
+
+      const baseInactive = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      const baseActive = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer';
+
+      ov.classList.add('hidden');
+      tl.classList.add('hidden');
+      if (rs) rs.classList.add('hidden');
+
+      btnOv.className = baseInactive;
+      btnTl.className = baseInactive;
+      if (btnRs) {
+        btnRs.className = `${canEdit() ? '' : 'hidden '}editor-only px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer inline-flex items-center gap-1.5`;
+      }
 
       if (view === 'overview') {
         ov.classList.remove('hidden');
-        tl.classList.add('hidden');
-        btnOv.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer';
-        btnTl.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-      } else {
-        ov.classList.add('hidden');
+        btnOv.className = baseActive;
+      } else if (view === 'timeline') {
         tl.classList.remove('hidden');
-        btnTl.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer';
-        btnOv.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        btnTl.className = baseActive;
         renderTimeline();
+      } else if (view === 'results' && rs) {
+        rs.classList.remove('hidden');
+        if (btnRs) {
+          btnRs.className = 'editor-only px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-emerald-700 shadow-xs transition cursor-pointer inline-flex items-center gap-1.5';
+        }
+        renderResults();
       }
+
+      syncFilterBannerUI();
+      updateScopeSwitcherUI();
     }
 
     function selectTeamMember(picName) {
@@ -2246,7 +2789,7 @@
           if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 180);
       } else {
-        showToast(`ไม่พบงาน ${notif.taskId} ในตารางแล้ว (อาจถูกลบหรือปิดงานไปแล้ว)`);
+        showToast(`ไม่พบงาน ${notif.taskId} ในตารางแล้ว (อาจถูกปิดจบหรือลบไปแล้ว)`);
       }
     }
 
@@ -2296,6 +2839,7 @@
       renderTaskTable();
       renderNotifBell();
       if (activeView === 'timeline') renderTimeline();
+      if (activeView === 'results' && canEdit()) renderResults();
       if (activeDrawerTaskId) renderDrawer(activeDrawerTaskId);
     }
 
@@ -2607,7 +3151,879 @@
       container.innerHTML = html;
     }
 
-    // ==================== 9. DRAWER INTERACTIONS, SUB-TASKS CRUD & CUSTOM DELETE MODAL ====================
+    // ==================== 9. EXECUTIVE RESULTS ANALYTICS (EDITOR-ONLY) ====================
+    function getResultsPeriodBounds() {
+      const mode = document.getElementById('results-period')?.value || 'ALL';
+      const now = getThailandNow();
+      const todayISO = toDateISO(now);
+
+      if (mode === 'THIS_MONTH') {
+        const start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+        return { mode, start, end: todayISO, label: `เดือนนี้ (${formatDateThai(start)} – ${formatDateThai(todayISO)})` };
+      }
+      if (mode === 'LAST_MONTH') {
+        const firstThis = new Date(now.getFullYear(), now.getMonth(), 1);
+        const lastPrev = new Date(firstThis.getTime() - 86400000);
+        const firstPrev = new Date(lastPrev.getFullYear(), lastPrev.getMonth(), 1);
+        const start = toDateISO(firstPrev);
+        const end = toDateISO(lastPrev);
+        return { mode, start, end, label: `เดือนที่แล้ว (${formatDateThai(start)} – ${formatDateThai(end)})` };
+      }
+      if (mode === 'LAST_90') {
+        const start = getRelativeDateStr(-89);
+        return { mode, start, end: todayISO, label: `90 วันล่าสุด (${formatDateThai(start)} – ${formatDateThai(todayISO)})` };
+      }
+      if (mode === 'THIS_YEAR') {
+        const start = `${now.getFullYear()}-01-01`;
+        return { mode, start, end: todayISO, label: `ปีนี้ (${now.getFullYear() + 543})` };
+      }
+      if (mode === 'CUSTOM') {
+        const s = document.getElementById('results-date-start')?.value || '';
+        const e = document.getElementById('results-date-end')?.value || '';
+        if (s && e) return { mode, start: s, end: e, label: `${formatDateThai(s)} – ${formatDateThai(e)}` };
+        if (s) return { mode, start: s, end: '', label: `ตั้งแต่ ${formatDateThai(s)}` };
+        if (e) return { mode, start: '', end: e, label: `ถึง ${formatDateThai(e)}` };
+        return { mode, start: '', end: '', label: 'กำหนดเอง (ยังไม่ระบุวันที่)' };
+      }
+      return { mode: 'ALL', start: '', end: '', label: 'ข้อมูลทั้งหมด (All Time)' };
+    }
+
+    function isDateInPeriod(isoStr, bounds) {
+      if (!bounds || bounds.mode === 'ALL' || (!bounds.start && !bounds.end)) return true;
+      const d = parseAnyDateToISO(isoStr);
+      if (!d) return false;
+      if (bounds.start && d < bounds.start) return false;
+      if (bounds.end && d > bounds.end) return false;
+      return true;
+    }
+
+    function onResultsPeriodChange() {
+      const mode = document.getElementById('results-period')?.value || 'ALL';
+      const customBox = document.getElementById('results-custom-dates');
+      if (customBox) {
+        if (mode === 'CUSTOM') {
+          customBox.classList.remove('hidden');
+          if (!document.getElementById('results-date-start').value) {
+            document.getElementById('results-date-start').value = getRelativeDateStr(-30);
+          }
+          if (!document.getElementById('results-date-end').value) {
+            document.getElementById('results-date-end').value = toDateISO(getThailandNow());
+          }
+        } else {
+          customBox.classList.add('hidden');
+        }
+      }
+      renderResults();
+    }
+
+    function toggleResultsWeightPanel() {
+      const panel = document.getElementById('results-weight-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        renderJobWeightInputs();
+      }
+    }
+
+    function renderJobWeightInputs() {
+      const container = document.getElementById('results-weight-inputs');
+      if (!container) return;
+      container.innerHTML = JOB_CODE_ORDER.map(code => {
+        const val = Number(jobWeights[code]) || DEFAULT_JOB_WEIGHTS[code];
+        return `
+          <div class="bg-white p-2 rounded-xl border border-violet-200">
+            <label class="block text-[10px] font-bold text-violet-900 mb-1">${code}</label>
+            <input type="number" step="0.5" min="0.5" max="10" id="weight-input-${code}" value="${val}" class="w-full px-2 py-1 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-violet-500" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveJobWeights() {
+      if (!canEdit()) return;
+      const next = {};
+      JOB_CODE_ORDER.forEach(code => {
+        const el = document.getElementById(`weight-input-${code}`);
+        const num = Number(el?.value);
+        next[code] = (Number.isFinite(num) && num > 0) ? num : DEFAULT_JOB_WEIGHTS[code];
+      });
+      jobWeights = next;
+      await persistDatabase(false);
+      renderResults();
+      showToast('บันทึกค่าน้ำหนักงาน (Job Weight) และคำนวณคะแนนใหม่เรียบร้อยแล้ว');
+    }
+
+    async function resetDefaultJobWeights() {
+      if (!canEdit()) return;
+      jobWeights = { ...DEFAULT_JOB_WEIGHTS };
+      renderJobWeightInputs();
+      await persistDatabase(false);
+      renderResults();
+      showToast('คืนค่าน้ำหนักงานเป็นค่าเริ่มต้นแล้ว');
+    }
+
+    function computeResultsData() {
+      const bounds = getResultsPeriodBounds();
+      const picFilter = document.getElementById('results-filter-pic')?.value || 'ALL';
+      const allMembers = getTeamMembers();
+      const memberNames = allMembers.map(m => m.name);
+
+      // Include any unassigned/external PIC strings present in tasks/closedTasks so totals never drop records
+      const extraPics = [];
+      [...tasks, ...closedTasks].forEach(t => {
+        if (t && t.pic && !memberNames.includes(t.pic) && !extraPics.includes(t.pic)) {
+          extraPics.push(t.pic);
+        }
+      });
+
+      let targetPicList = [...memberNames, ...extraPics];
+      if (picFilter !== 'ALL') {
+        targetPicList = targetPicList.filter(p => p === picFilter);
+      }
+
+      const activePool = tasks.filter(t => picFilter === 'ALL' || t.pic === picFilter);
+      const activeInPeriod = activePool.filter(t => isDateInPeriod(t.startDate || t.dueDate, bounds));
+      const closedInPeriod = closedTasks.filter(t => {
+        if (picFilter !== 'ALL' && t.pic !== picFilter) return false;
+        const refDate = t.closedDate || t.completedDate || t.startDate;
+        return isDateInPeriod(refDate, bounds);
+      });
+
+      // Deduplicate active+closed for total volume in period (activePool keeps real-time backlog accurate)
+      const combinedInPeriod = [...activeInPeriod, ...closedInPeriod];
+      const completedInPeriod = [
+        ...activePool.filter(t => t.status === 'PENDING_CLOSE' && isDateInPeriod(inferCompletedDateISO(t) || t.startDate, bounds)),
+        ...closedInPeriod
+      ];
+
+      let onTimeCount = 0;
+      let slaEligible = 0;
+      let leadSum = 0;
+      let leadCount = 0;
+      let totalRevs = 0;
+      let activeWeightedTotal = 0;
+
+      combinedInPeriod.forEach(t => {
+        totalRevs += getTaskRevisionCount(t);
+      });
+
+      completedInPeriod.forEach(t => {
+        const compISO = inferCompletedDateISO(t);
+        if (t.dueDate && compISO) {
+          slaEligible++;
+          if (compISO <= t.dueDate) onTimeCount++;
+        } else if (typeof t.wasOnTime === 'boolean') {
+          slaEligible++;
+          if (t.wasOnTime) onTimeCount++;
+        }
+        const lead = Number.isFinite(t.turnaroundDays) ? t.turnaroundDays : calcDaysBetweenISO(t.startDate, compISO);
+        if (lead !== null && lead >= 0) {
+          leadSum += lead;
+          leadCount++;
+        }
+      });
+
+      // Per-PIC Scorecard Rows
+      const scorecard = targetPicList.map(pic => {
+        const pActive = activePool.filter(t => t.pic === pic);
+        const pInProg = pActive.filter(t => t.status === 'IN_PROGRESS');
+        const pWaiting = pActive.filter(t => t.status === 'WAITING');
+        const pPendingClose = pActive.filter(t => t.status === 'PENDING_CLOSE');
+        const pOverdue = pInProg.filter(t => getDaysDiffFromToday(t.dueDate) < 0);
+        const pClosedPeriod = closedInPeriod.filter(t => t.pic === pic);
+        const pActivePeriod = activeInPeriod.filter(t => t.pic === pic);
+        const pAllPeriod = [...pActivePeriod, ...pClosedPeriod];
+        const pDonePeriod = [
+          ...pPendingClose.filter(t => isDateInPeriod(inferCompletedDateISO(t) || t.startDate, bounds)),
+          ...pClosedPeriod
+        ];
+
+        // Weighted active load: IN_PROGRESS = 100%, WAITING = 40% (since paused waiting factory)
+        const wInProg = pInProg.reduce((sum, t) => sum + getJobWeight(t.type), 0);
+        const wWaiting = pWaiting.reduce((sum, t) => sum + getJobWeight(t.type) * 0.4, 0);
+        const weightedLoad = Math.round((wInProg + wWaiting) * 10) / 10;
+        activeWeightedTotal += weightedLoad;
+
+        // Subtasks count in period
+        let subTotal = 0;
+        let subDone = 0;
+        pAllPeriod.forEach(t => {
+          if (Array.isArray(t.subtasks)) {
+            subTotal += t.subtasks.length;
+            subDone += t.subtasks.filter(s => s && s.done).length;
+          }
+        });
+
+        let pOnTime = 0;
+        let pSlaTotal = 0;
+        let pLeadSum = 0;
+        let pLeadCnt = 0;
+        pDonePeriod.forEach(t => {
+          const compISO = inferCompletedDateISO(t);
+          if (t.dueDate && compISO) {
+            pSlaTotal++;
+            if (compISO <= t.dueDate) pOnTime++;
+          } else if (typeof t.wasOnTime === 'boolean') {
+            pSlaTotal++;
+            if (t.wasOnTime) pOnTime++;
+          }
+          const lead = Number.isFinite(t.turnaroundDays) ? t.turnaroundDays : calcDaysBetweenISO(t.startDate, compISO);
+          if (lead !== null && lead >= 0) {
+            pLeadSum += lead;
+            pLeadCnt++;
+          }
+        });
+
+        const pRevs = pAllPeriod.reduce((sum, t) => sum + getTaskRevisionCount(t), 0);
+        const empMeta = allMembers.find(m => m.name === pic);
+
+        return {
+          pic,
+          empId: empMeta ? empMeta.empId : '-',
+          inProg: pInProg.length,
+          waiting: pWaiting.length,
+          pendingClose: pPendingClose.length,
+          closedPeriod: pClosedPeriod.length,
+          totalPeriod: pAllPeriod.length,
+          weightedLoad,
+          subTotal,
+          subDone,
+          overdue: pOverdue.length,
+          onTimePct: pSlaTotal > 0 ? Math.round((pOnTime / pSlaTotal) * 100) : null,
+          slaTotal: pSlaTotal,
+          avgLead: pLeadCnt > 0 ? Math.round((pLeadSum / pLeadCnt) * 10) / 10 : null,
+          revs: pRevs
+        };
+      }).sort((a, b) => b.weightedLoad - a.weightedLoad || b.inProg - a.inProg);
+
+      const teamAvgLoad = scorecard.length > 0 ? Math.round((activeWeightedTotal / scorecard.length) * 10) / 10 : 0;
+
+      // Job Type counts (period)
+      const typeCounts = {};
+      JOB_CODE_ORDER.forEach(code => { typeCounts[code] = 0; });
+      typeCounts['OTHER'] = 0;
+      combinedInPeriod.forEach(t => {
+        const code = getJobCode(t.type);
+        typeCounts[code] = (typeCounts[code] || 0) + 1;
+      });
+
+      // Bottleneck Watchlists (always real-time active tasks)
+      const overdueList = activePool
+        .filter(t => t.status === 'IN_PROGRESS' && getDaysDiffFromToday(t.dueDate) <= 1)
+        .map(t => ({ ...t, daysLeft: getDaysDiffFromToday(t.dueDate) }))
+        .sort((a, b) => a.daysLeft - b.daysLeft);
+
+      const waitingList = activePool
+        .filter(t => t.status === 'WAITING')
+        .map(t => {
+          const since = inferWaitingSinceISO(t);
+          const age = since ? Math.max(0, calcDaysBetweenISO(since, toDateISO(getThailandNow())) || 0) : 0;
+          return { ...t, waitingSinceISO: since, waitingAge: age };
+        })
+        .sort((a, b) => b.waitingAge - a.waitingAge);
+
+      return {
+        bounds,
+        picFilter,
+        activePool,
+        combinedInPeriod,
+        closedInPeriod,
+        completedInPeriod,
+        scorecard,
+        teamAvgLoad,
+        activeWeightedTotal: Math.round(activeWeightedTotal * 10) / 10,
+        onTimePct: slaEligible > 0 ? Math.round((onTimeCount / slaEligible) * 100) : null,
+        slaEligible,
+        onTimeCount,
+        avgLead: leadCount > 0 ? Math.round((leadSum / leadCount) * 10) / 10 : null,
+        totalRevs,
+        typeCounts,
+        overdueList,
+        waitingList
+      };
+    }
+
+    function renderResults() {
+      if (!canEdit()) return;
+      const data = computeResultsData();
+
+      // Update Period Badges & Print Header
+      const badgeEl = document.getElementById('results-period-badge');
+      if (badgeEl) badgeEl.textContent = `ช่วงข้อมูล: ${data.bounds.label}`;
+      const printSub = document.getElementById('results-print-subtitle');
+      const printDate = document.getElementById('results-print-date');
+      if (printSub) printSub.textContent = `ช่วงข้อมูล: ${data.bounds.label} • กรอง PIC: ${data.picFilter === 'ALL' ? 'สมาชิกทุกคน' : data.picFilter}`;
+      if (printDate) {
+        const bkk = getThailandNow();
+        printDate.innerHTML = `พิมพ์เมื่อ: ${formatDateThai(toDateISO(bkk))}<br>ผู้พิมพ์: ${escapeHtml(currentEditor?.name || '-')}`;
+      }
+
+      // KPI Strip
+      const totalWaitingNow = data.activePool.filter(t => t.status === 'WAITING').length;
+      const totalPendingCloseNow = data.activePool.filter(t => t.status === 'PENDING_CLOSE').length;
+      const overdueStrictCount = data.activePool.filter(t => t.status === 'IN_PROGRESS' && getDaysDiffFromToday(t.dueDate) < 0).length;
+
+      document.getElementById('res-kpi-volume').textContent = data.combinedInPeriod.length;
+      document.getElementById('res-kpi-volume-sub').textContent = `Active ${data.activePool.length} • Closed ในงวด ${data.closedInPeriod.length}`;
+      document.getElementById('res-kpi-active-weight').textContent = data.activeWeightedTotal;
+      document.getElementById('res-kpi-active-sub').textContent = `เฉลี่ย ${data.teamAvgLoad} pt/คน (กำลังทำ ${data.activePool.filter(t => t.status === 'IN_PROGRESS').length} ใบ)`;
+      document.getElementById('res-kpi-completed').textContent = data.completedInPeriod.length;
+      document.getElementById('res-kpi-completed-sub').textContent = `รอปิด SEAT ${totalPendingCloseNow} • ปิดแล้ว ${data.closedInPeriod.length}`;
+
+      const onTimeEl = document.getElementById('res-kpi-ontime');
+      onTimeEl.textContent = data.onTimePct !== null ? `${data.onTimePct}%` : '-';
+      onTimeEl.className = `text-2xl font-bold mt-1 ${data.onTimePct === null ? 'text-slate-400' : data.onTimePct >= 90 ? 'text-emerald-600' : data.onTimePct >= 75 ? 'text-amber-600' : 'text-rose-600'}`;
+      document.getElementById('res-kpi-ontime-sub').textContent = data.slaEligible > 0 ? `ทัน ${data.onTimeCount}/${data.slaEligible} งาน (เป้า ≥ 90%)` : 'ยังไม่มีงานจบที่เทียบ Due Date';
+
+      document.getElementById('res-kpi-leadtime').textContent = data.avgLead !== null ? `${data.avgLead} วัน` : '-';
+      document.getElementById('res-kpi-bottleneck').textContent = overdueStrictCount;
+      document.getElementById('res-kpi-bottleneck-sub').textContent = `Waiting ${totalWaitingNow} • #REV ${data.totalRevs}`;
+
+      document.getElementById('results-team-avg-pill').textContent = `โหลดเฉลี่ยทีม: ${data.teamAvgLoad} pt/คน`;
+
+      renderResultsInsights(data, overdueStrictCount, totalPendingCloseNow);
+      renderResultsCharts(data);
+      renderResultsMatrix(data);
+      renderResultsScorecard(data);
+      renderResultsWatchlists(data);
+      renderResultsClosedTable(data);
+    }
+
+    function renderResultsInsights(data, overdueStrictCount, pendingCloseNow) {
+      const grid = document.getElementById('results-insights-grid');
+      if (!grid) return;
+
+      const insights = [];
+      const sc = data.scorecard;
+
+      if (sc.length >= 2) {
+        const highest = sc[0];
+        const lowest = sc[sc.length - 1];
+        if (highest.weightedLoad > 0 && highest.weightedLoad >= Math.max(data.teamAvgLoad * 1.3, lowest.weightedLoad + 2)) {
+          insights.push({
+            icon: 'fa-scale-unbalanced',
+            color: 'text-rose-300',
+            title: 'ภาระงานไม่สมดุล (ควรเกลี่ยงาน)',
+            desc: `${highest.pic} ถือโหลดสูงสุด ${highest.weightedLoad} pt (${highest.inProg} งาน) เทียบกับ ${lowest.pic} ที่ ${lowest.weightedLoad} pt`
+          });
+        } else {
+          insights.push({
+            icon: 'fa-scale-balanced',
+            color: 'text-emerald-300',
+            title: 'การกระจายภาระงานสมดุลดี',
+            desc: `ทุกคนมีคะแนนโหลดใกล้เคียงค่าเฉลี่ยทีม (${data.teamAvgLoad} pt/คน)`
+          });
+        }
+      }
+
+      // Single-owner concentration (Bus Factor) for W04 / W09
+      const riskCodes = [];
+      ['W04', 'W09'].forEach(code => {
+        const owners = {};
+        data.activePool.filter(t => t.status !== 'PENDING_CLOSE' && getJobCode(t.type) === code).forEach(t => {
+          owners[t.pic] = (owners[t.pic] || 0) + 1;
+        });
+        const ownerKeys = Object.keys(owners);
+        if (ownerKeys.length === 1 && owners[ownerKeys[0]] >= 2) {
+          riskCodes.push(`${code} (${ownerKeys[0]} ${owners[ownerKeys[0]]} ใบ)`);
+        }
+      });
+      if (riskCodes.length > 0) {
+        insights.push({
+          icon: 'fa-user-shield',
+          color: 'text-amber-300',
+          title: 'ความเสี่ยงกระจุกตัว (Bus Factor)',
+          desc: `งานหลักกระจุกที่คนเดียว: ${riskCodes.join(', ')}`
+        });
+      } else {
+        insights.push({
+          icon: 'fa-people-group',
+          color: 'text-sky-300',
+          title: 'ไม่มีงานหลักกระจุกตัวผิดปกติ',
+          desc: 'งานยาก (W04/W09) ถูกกระจายหรือมีปริมาณไม่สูงเกินเกณฑ์'
+        });
+      }
+
+      // Oldest Waiting factory escalation
+      if (data.waitingList.length > 0) {
+        const oldest = data.waitingList[0];
+        insights.push({
+          icon: 'fa-industry',
+          color: 'text-amber-300',
+          title: `Waiting โรงงานค้าง ${data.waitingList.length} งาน`,
+          desc: `นานสุด: ${oldest.id} (${oldest.waitingAge} วัน) — แนะนำเร่งติดตามโรงงาน/MEBS`
+        });
+      } else {
+        insights.push({
+          icon: 'fa-circle-check',
+          color: 'text-emerald-300',
+          title: 'ไม่มีงานติดคอขวดโรงงาน',
+          desc: 'ไม่พบงานสถานะ Waiting ค้างอยู่ในระบบปัจจุบัน'
+        });
+      }
+
+      // Overdue & Pending SEAT close reminder
+      insights.push({
+        icon: overdueStrictCount > 0 ? 'fa-triangle-exclamation' : 'fa-clipboard-check',
+        color: overdueStrictCount > 0 ? 'text-rose-300' : 'text-emerald-300',
+        title: overdueStrictCount > 0 ? `เร่งด่วน: เกินกำหนด ${overdueStrictCount} งาน` : 'ไม่มีงานเกินกำหนด (Overdue = 0)',
+        desc: `งานเสร็จแล้วรอปิดในระบบ SEAT อีก ${pendingCloseNow} งาน (เมื่อกดปิดจะถูกเก็บเข้าประวัติอัตโนมัติ)`
+      });
+
+      grid.innerHTML = insights.map(item => `
+        <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/15 space-y-1">
+          <div class="font-bold flex items-center gap-1.5 ${item.color}">
+            <i class="fa-solid ${item.icon}"></i>
+            <span>${escapeHtml(item.title)}</span>
+          </div>
+          <p class="text-[11px] text-slate-100 leading-relaxed">${escapeHtml(item.desc)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderResultsCharts(data) {
+      // 1. PIC Load vs Throughput Stacked Bar
+      const picCtx = document.getElementById('resultsPicChart');
+      if (picCtx) {
+        if (resultsPicChartInstance) resultsPicChartInstance.destroy();
+        resultsPicChartInstance = new Chart(picCtx, {
+          type: 'bar',
+          data: {
+            labels: data.scorecard.map(r => r.pic),
+            datasets: [
+              { label: 'กำลังทำ (ปัจจุบัน)', data: data.scorecard.map(r => r.inProg), backgroundColor: '#4f46e5', borderRadius: 4, maxBarThickness: 38 },
+              { label: 'Waiting โรงงาน (ปัจจุบัน)', data: data.scorecard.map(r => r.waiting), backgroundColor: '#f59e0b', borderRadius: 4, maxBarThickness: 38 },
+              { label: 'รอปิด SEAT (ปัจจุบัน)', data: data.scorecard.map(r => r.pendingClose), backgroundColor: '#10b981', borderRadius: 4, maxBarThickness: 38 },
+              { label: 'ปิดจบใน SEAT (งวดนี้)', data: data.scorecard.map(r => r.closedPeriod), backgroundColor: '#0284c7', borderRadius: 4, maxBarThickness: 38 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 220 },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 11, font: { family: 'Inter, Noto Sans Thai', size: 10.5 } } }
+            },
+            scales: {
+              x: {
+                stacked: true,
+                grid: { display: false },
+                ticks: { autoSkip: false, minRotation: 90, maxRotation: 90, align: 'center', padding: 5, font: { family: 'Inter, Noto Sans Thai', size: 10.5 } }
+              },
+              y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+            }
+          }
+        });
+      }
+
+      // 2. Job Type Distribution Horizontal Bar
+      const typeCtx = document.getElementById('resultsTypeChart');
+      if (typeCtx) {
+        if (resultsTypeChartInstance) resultsTypeChartInstance.destroy();
+        const typeKeys = [...JOB_CODE_ORDER, 'OTHER'].filter(k => k !== 'OTHER' || (data.typeCounts.OTHER || 0) > 0);
+        const typeLabels = typeKeys.map(k => {
+          const full = Object.keys(PROCESS_TEMPLATES).find(p => p.startsWith(k));
+          return full ? `${k} (${getJobWeight(full)} pt)` : 'อื่นๆ';
+        });
+        resultsTypeChartInstance = new Chart(typeCtx, {
+          type: 'bar',
+          data: {
+            labels: typeLabels,
+            datasets: [{
+              label: 'จำนวนงาน (ใบ)',
+              data: typeKeys.map(k => data.typeCounts[k] || 0),
+              backgroundColor: ['#6366f1', '#3b82f6', '#0ea5e9', '#e11d48', '#f59e0b', '#8b5cf6', '#14b8a6', '#ec4899', '#94a3b8'].slice(0, typeKeys.length),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 220 },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } },
+              y: { grid: { display: false }, ticks: { font: { family: 'Inter, Noto Sans Thai', size: 10.5 } } }
+            }
+          }
+        });
+      }
+
+      // 3. Monthly Trend (Last 6 Months)
+      const trendCtx = document.getElementById('resultsTrendChart');
+      if (trendCtx) {
+        if (resultsTrendChartInstance) resultsTrendChartInstance.destroy();
+        const now = getThailandNow();
+        const months = [];
+        const thShort = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          months.push({ ym, label: `${thShort[d.getMonth()]} ${String(d.getFullYear() + 543).slice(-2)}` });
+        }
+
+        const picFilter = data.picFilter;
+        const allForTrend = [...tasks, ...closedTasks].filter(t => picFilter === 'ALL' || t.pic === picFilter);
+
+        const incoming = months.map(m => allForTrend.filter(t => parseAnyDateToISO(t.startDate).startsWith(m.ym)).length);
+        const completed = months.map(m => allForTrend.filter(t => {
+          if (t.status !== 'PENDING_CLOSE' && !t.closedDate) return false;
+          const comp = inferCompletedDateISO(t);
+          return comp && comp.startsWith(m.ym);
+        }).length);
+
+        resultsTrendChartInstance = new Chart(trendCtx, {
+          type: 'bar',
+          data: {
+            labels: months.map(m => m.label),
+            datasets: [
+              { label: 'งานเข้าใหม่', data: incoming, backgroundColor: '#6366f1', borderRadius: 5 },
+              { label: 'งานเสร็จ/ปิดจบ', data: completed, backgroundColor: '#10b981', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 220 },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 11, font: { family: 'Inter, Noto Sans Thai', size: 10.5 } } }
+            },
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderResultsMatrix(data) {
+      const head = document.getElementById('results-matrix-head');
+      const body = document.getElementById('results-matrix-body');
+      if (!head || !body) return;
+
+      const cols = [...JOB_CODE_ORDER];
+      if ((data.typeCounts.OTHER || 0) > 0) cols.push('OTHER');
+
+      head.innerHTML = `
+        <tr class="bg-slate-50 text-[10px] text-slate-600 border-b border-slate-200">
+          <th class="py-2 px-2.5 text-left font-bold">PIC</th>
+          ${cols.map(c => `<th class="py-2 px-1.5 font-bold">${c === 'OTHER' ? 'อื่นๆ' : c}</th>`).join('')}
+          <th class="py-2 px-2 font-bold bg-slate-100">รวม</th>
+        </tr>
+      `;
+
+      const maxCell = Math.max(1, ...data.scorecard.flatMap(r => cols.map(c => data.combinedInPeriod.filter(t => t.pic === r.pic && getJobCode(t.type) === c).length)));
+
+      body.innerHTML = data.scorecard.map(r => {
+        let rowTotal = 0;
+        const cells = cols.map(c => {
+          const cnt = data.combinedInPeriod.filter(t => t.pic === r.pic && getJobCode(t.type) === c).length;
+          rowTotal += cnt;
+          let cls = 'text-slate-300';
+          if (cnt > 0) {
+            const ratio = cnt / maxCell;
+            if (ratio >= 0.75) cls = 'bg-indigo-600 text-white font-bold';
+            else if (ratio >= 0.45) cls = 'bg-indigo-200 text-indigo-950 font-bold';
+            else cls = 'bg-indigo-50 text-indigo-700 font-semibold';
+          }
+          return `<td class="py-2 px-1.5"><span class="inline-flex items-center justify-center w-7 h-6 rounded-md text-[11px] ${cls}">${cnt || '-'}</span></td>`;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5 text-left font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(r.pic)}</td>
+            ${cells}
+            <td class="py-2 px-2 font-bold bg-slate-50 text-slate-900">${rowTotal}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderResultsScorecard(data) {
+      const tbody = document.getElementById('results-scorecard-body');
+      const tfoot = document.getElementById('results-scorecard-foot');
+      if (!tbody || !tfoot) return;
+
+      if (data.scorecard.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="13" class="py-8 text-center text-slate-400">ไม่พบข้อมูลสมาชิกตามเงื่อนไขที่เลือก</td></tr>`;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = data.scorecard.map(r => {
+        let loadBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">ปกติ</span>';
+        if (r.weightedLoad > 0 && r.weightedLoad >= data.teamAvgLoad * 1.3 && r.weightedLoad >= 4) {
+          loadBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">โหลดสูง</span>';
+        } else if (r.weightedLoad > data.teamAvgLoad && r.weightedLoad >= 3) {
+          loadBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">ค่อนข้างแน่น</span>';
+        } else if (r.weightedLoad === 0) {
+          loadBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">ว่าง</span>';
+        }
+
+        const onTimeCls = r.onTimePct === null ? 'text-slate-400' : r.onTimePct >= 90 ? 'text-emerald-700 font-bold' : r.onTimePct >= 75 ? 'text-amber-700 font-bold' : 'text-rose-700 font-bold';
+
+        return `
+          <tr class="hover:bg-indigo-50/40 transition">
+            <td class="py-3 px-4 whitespace-nowrap">
+              <div class="font-bold text-slate-900">${escapeHtml(r.pic)}</div>
+              <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(r.empId)}</div>
+            </td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">${loadBadge}</td>
+            <td class="py-3 px-3 text-center font-bold text-indigo-700">${r.inProg}</td>
+            <td class="py-3 px-3 text-center font-semibold text-amber-700">${r.waiting}</td>
+            <td class="py-3 px-3 text-center font-semibold text-emerald-700">${r.pendingClose}</td>
+            <td class="py-3 px-3 text-center font-semibold text-sky-700">${r.closedPeriod}</td>
+            <td class="py-3 px-3 text-center font-bold text-slate-900">${r.totalPeriod}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="px-2 py-0.5 rounded-md bg-violet-50 text-violet-800 border border-violet-200 font-mono font-bold">${r.weightedLoad}</span>
+            </td>
+            <td class="py-3 px-3 text-center text-slate-600">${r.subTotal > 0 ? `${r.subDone}/${r.subTotal}` : '-'}</td>
+            <td class="py-3 px-3 text-center ${onTimeCls}">${r.onTimePct !== null ? `${r.onTimePct}%` : '-'}</td>
+            <td class="py-3 px-3 text-center font-bold ${r.overdue > 0 ? 'text-rose-600' : 'text-slate-300'}">${r.overdue}</td>
+            <td class="py-3 px-3 text-center text-slate-700">${r.avgLead !== null ? r.avgLead : '-'}</td>
+            <td class="py-3 px-3 text-center ${r.revs > 0 ? 'text-amber-700 font-bold' : 'text-slate-300'}">${r.revs}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const totals = data.scorecard.reduce((acc, r) => {
+        acc.inProg += r.inProg;
+        acc.waiting += r.waiting;
+        acc.pendingClose += r.pendingClose;
+        acc.closedPeriod += r.closedPeriod;
+        acc.totalPeriod += r.totalPeriod;
+        acc.weightedLoad += r.weightedLoad;
+        acc.subDone += r.subDone;
+        acc.subTotal += r.subTotal;
+        acc.overdue += r.overdue;
+        acc.revs += r.revs;
+        return acc;
+      }, { inProg: 0, waiting: 0, pendingClose: 0, closedPeriod: 0, totalPeriod: 0, weightedLoad: 0, subDone: 0, subTotal: 0, overdue: 0, revs: 0 });
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-3 px-4" colspan="2">รวมทั้งทีม (${data.scorecard.length} คน)</td>
+          <td class="py-3 px-3 text-center text-indigo-700">${totals.inProg}</td>
+          <td class="py-3 px-3 text-center text-amber-700">${totals.waiting}</td>
+          <td class="py-3 px-3 text-center text-emerald-700">${totals.pendingClose}</td>
+          <td class="py-3 px-3 text-center text-sky-700">${totals.closedPeriod}</td>
+          <td class="py-3 px-3 text-center">${totals.totalPeriod}</td>
+          <td class="py-3 px-3 text-center text-violet-800 font-mono">${Math.round(totals.weightedLoad * 10) / 10}</td>
+          <td class="py-3 px-3 text-center">${totals.subTotal > 0 ? `${totals.subDone}/${totals.subTotal}` : '-'}</td>
+          <td class="py-3 px-3 text-center">${data.onTimePct !== null ? `${data.onTimePct}%` : '-'}</td>
+          <td class="py-3 px-3 text-center text-rose-600">${totals.overdue}</td>
+          <td class="py-3 px-3 text-center">${data.avgLead !== null ? data.avgLead : '-'}</td>
+          <td class="py-3 px-3 text-center">${totals.revs}</td>
+        </tr>
+      `;
+    }
+
+    function renderResultsWatchlists(data) {
+      const ovCount = document.getElementById('results-overdue-count');
+      const ovList = document.getElementById('results-overdue-list');
+      if (ovCount && ovList) {
+        ovCount.textContent = data.overdueList.length;
+        if (data.overdueList.length === 0) {
+          ovList.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">เยี่ยมมาก! ไม่มีงานเกินกำหนดหรือครบกำหนดด่วน</div>`;
+        } else {
+          ovList.innerHTML = data.overdueList.map(t => `
+            <div onclick="openDrawer('${escapeHtml(t.id)}')" class="p-3.5 hover:bg-rose-50/60 transition cursor-pointer flex items-center justify-between gap-3 text-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono font-bold text-indigo-700">${escapeHtml(t.id)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(getJobCode(t.type))}</span>
+                </div>
+                <div class="font-semibold text-slate-800 truncate mt-0.5">${escapeHtml(t.title)}</div>
+                <div class="text-[11px] text-slate-500">PIC: ${escapeHtml(t.pic)} • Due: ${formatDateThai(t.dueDate)}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg font-bold text-[11px] shrink-0 ${t.daysLeft < 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">
+                ${t.daysLeft < 0 ? `เกิน ${Math.abs(t.daysLeft)} วัน` : t.daysLeft === 0 ? 'ส่งวันนี้!' : `เหลือ ${t.daysLeft} วัน`}
+              </span>
+            </div>
+          `).join('');
+        }
+      }
+
+      const wtCount = document.getElementById('results-waiting-count');
+      const wtList = document.getElementById('results-waiting-list');
+      if (wtCount && wtList) {
+        wtCount.textContent = data.waitingList.length;
+        if (data.waitingList.length === 0) {
+          wtList.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">ไม่มีงานค้างรอโรงงาน/MEBS ในขณะนี้</div>`;
+        } else {
+          wtList.innerHTML = data.waitingList.map(t => `
+            <div onclick="openDrawer('${escapeHtml(t.id)}')" class="p-3.5 hover:bg-amber-50/60 transition cursor-pointer flex items-center justify-between gap-3 text-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono font-bold text-indigo-700">${escapeHtml(t.id)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(getJobCode(t.type))}</span>
+                </div>
+                <div class="font-semibold text-slate-800 truncate mt-0.5">${escapeHtml(t.title)}</div>
+                <div class="text-[11px] text-slate-500">PIC: ${escapeHtml(t.pic)} • รอตั้งแต่ ${formatDateThai(t.waitingSinceISO)}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg font-bold text-[11px] shrink-0 ${t.waitingAge >= 7 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">
+                รอ ${t.waitingAge} วัน
+              </span>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function renderResultsClosedTable(data) {
+      const countEl = document.getElementById('results-closed-count');
+      const tbody = document.getElementById('results-closed-body');
+      if (!countEl || !tbody) return;
+
+      const q = (document.getElementById('results-closed-search')?.value || '').trim().toLowerCase();
+      const rows = data.closedInPeriod.filter(t => {
+        if (!q) return true;
+        return `${t.id} ${t.title} ${t.pic} ${t.type}`.toLowerCase().includes(q);
+      });
+
+      countEl.textContent = rows.length;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 text-center text-xs text-slate-400">
+              <i class="fa-solid fa-box-open text-2xl text-slate-300 mb-2 block"></i>
+              ยังไม่มีประวัติงานที่ปิดจบใน SEAT ในช่วงเวลานี้ — เมื่อกดปุ่ม <strong>"ปิดใน SEAT แล้ว"</strong> ระบบจะย้ายมาเก็บสถิติที่นี่โดยอัตโนมัติครับ
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(t => {
+        const compISO = inferCompletedDateISO(t);
+        const closedISO = t.closedDate || compISO;
+        const lead = Number.isFinite(t.turnaroundDays) ? t.turnaroundDays : calcDaysBetweenISO(t.startDate, compISO);
+        const onTime = typeof t.wasOnTime === 'boolean' ? t.wasOnTime : (t.dueDate && compISO ? compISO <= t.dueDate : null);
+        const subLen = Array.isArray(t.subtasks) ? t.subtasks.length : 0;
+        const subDone = Array.isArray(t.subtasks) ? t.subtasks.filter(s => s && s.done).length : 0;
+        const revs = getTaskRevisionCount(t);
+
+        const slaBadge = onTime === null
+          ? '<span class="text-slate-400">-</span>'
+          : onTime
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">ทันเวลา</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">เกินกำหนด</span>';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 whitespace-nowrap">
+              <div class="font-mono font-bold text-indigo-700">${escapeHtml(t.id)}</div>
+              <div class="text-[10px] text-slate-500">${escapeHtml(t.type)}</div>
+            </td>
+            <td class="py-3 px-4 max-w-xs">
+              <div class="font-semibold text-slate-800 line-clamp-1">${escapeHtml(t.title)}</div>
+              <div class="text-[10px] text-slate-400">ปิดโดย: ${escapeHtml(t.closedBy || '-')}</div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap text-slate-700 font-medium">${escapeHtml(t.pic)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap text-[11px] text-slate-600">${formatDateThai(t.startDate)} → ${formatDateThai(closedISO)}</td>
+            <td class="py-3 px-3 text-center font-semibold">${lead !== null && lead >= 0 ? lead : '-'}</td>
+            <td class="py-3 px-3 text-center">${slaBadge}</td>
+            <td class="py-3 px-3 text-center text-[11px] text-slate-600">${subLen > 0 ? `${subDone}/${subLen}` : '-'} / ${revs}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap no-print">
+              <button type="button" onclick="restoreClosedTask('${escapeHtml(t.id)}')" title="ดึงกลับเข้าคิวรอปิดใน SEAT" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 text-[10px] font-semibold mr-1 cursor-pointer">
+                <i class="fa-solid fa-rotate-left"></i> ดึงกลับ
+              </button>
+              <button type="button" onclick="openDeleteClosedTaskModal('${escapeHtml(t.id)}')" title="ลบออกจากประวัติถาวร" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function restoreClosedTask(taskId) {
+      if (!canEdit()) return;
+      await refreshLatestBeforeWrite();
+      const target = closedTasks.find(t => t.id === taskId);
+      if (!target) return;
+      closedTasks = closedTasks.filter(t => t.id !== taskId);
+      const restored = { ...target, status: 'PENDING_CLOSE' };
+      delete restored.closedDate;
+      delete restored.closedBy;
+      delete restored.closedByEmpId;
+      tasks.unshift(normalizeTask(restored));
+      await persistDatabase(false);
+      renderAll();
+      showToast(`ดึงงาน ${taskId} กลับเข้าคิว "เสร็จแล้ว (รอปิดใน SEAT)" เรียบร้อยแล้ว`);
+    }
+
+    function csvCell(val) {
+      const s = String(val ?? '').replace(/\r?\n/g, ' ');
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function exportResultsCsv() {
+      if (!canEdit()) return;
+      const data = computeResultsData();
+      const lines = [];
+
+      lines.push([csvCell('Team Task Results Summary Report'), csvCell(`ช่วงเวลา: ${data.bounds.label}`), csvCell(`สร้างเมื่อ: ${formatDateThai(toDateISO(getThailandNow()))}`)].join(','));
+      lines.push('');
+      lines.push(['PIC', 'Emp ID', 'กำลังทำ (ปัจจุบัน)', 'Waiting (ปัจจุบัน)', 'รอปิด SEAT (ปัจจุบัน)', 'ปิดจบในงวด', 'รวมทั้งหมด (ในงวด)', 'Weighted Load (pt)', 'งานย่อยเสร็จ', 'งานย่อยทั้งหมด', 'On-Time %', 'Overdue (ปัจจุบัน)', 'Avg Lead Time (วัน)', 'Revisions (#REV)'].map(csvCell).join(','));
+
+      data.scorecard.forEach(r => {
+        lines.push([r.pic, r.empId, r.inProg, r.waiting, r.pendingClose, r.closedPeriod, r.totalPeriod, r.weightedLoad, r.subDone, r.subTotal, r.onTimePct !== null ? `${r.onTimePct}%` : '-', r.overdue, r.avgLead !== null ? r.avgLead : '-', r.revs].map(csvCell).join(','));
+      });
+
+      lines.push('');
+      lines.push(['รายละเอียดรายการงานทั้งหมด (Active + Closed ในงวด)'].map(csvCell).join(','));
+      lines.push(['Record Type', 'Job ID', 'Job Type', 'Title', 'PIC', 'Status', 'Start Date', 'Due Date', 'Completed/Closed Date', 'Lead Time (Days)', 'On-Time', 'Weight (pt)', 'Sub-tasks', 'Revisions (#REV)'].map(csvCell).join(','));
+
+      data.combinedInPeriod.forEach(t => {
+        const isClosed = Boolean(t.closedDate);
+        const comp = inferCompletedDateISO(t);
+        const lead = Number.isFinite(t.turnaroundDays) ? t.turnaroundDays : calcDaysBetweenISO(t.startDate, comp);
+        const onTime = typeof t.wasOnTime === 'boolean' ? (t.wasOnTime ? 'YES' : 'NO') : (t.dueDate && comp ? (comp <= t.dueDate ? 'YES' : 'NO') : '-');
+        const subLen = Array.isArray(t.subtasks) ? t.subtasks.length : 0;
+        const subDone = Array.isArray(t.subtasks) ? t.subtasks.filter(s => s && s.done).length : 0;
+        lines.push([
+          isClosed ? 'CLOSED' : 'ACTIVE',
+          t.id,
+          t.type,
+          t.title,
+          t.pic,
+          isClosed ? 'CLOSED_SEAT' : t.status,
+          t.startDate || '',
+          t.dueDate || '',
+          isClosed ? (t.closedDate || comp) : comp,
+          lead !== null && lead >= 0 ? lead : '',
+          onTime,
+          getJobWeight(t.type),
+          subLen > 0 ? `${subDone}/${subLen}` : '0/0',
+          getTaskRevisionCount(t)
+        ].map(csvCell).join(','));
+      });
+
+      // UTF-8 BOM so Microsoft Excel displays Thai properly
+      const csvContent = '\uFEFF' + lines.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SEAT_Team_Results_${toDateISO(getThailandNow())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ CSV รายงานสรุป (รองรับภาษาไทยใน Excel) เรียบร้อยแล้ว');
+    }
+
+    function printResultsReport() {
+      if (!canEdit()) return;
+      renderResults();
+      setTimeout(() => window.print(), 200);
+    }
+
+    // ==================== 10. DRAWER INTERACTIONS, SUB-TASKS CRUD & CUSTOM DELETE MODAL ====================
     function openDrawer(taskId) {
       activeDrawerTaskId = taskId;
       renderDrawer(taskId);
@@ -2847,7 +4263,6 @@
 
       task.subtasks.push(newSubtask);
 
-      // สร้างรายการแจ้งเตือนกระดิ่งสำหรับผู้มีสิทธิ์แก้ไขทุกคน (หากคนเพิ่มเป็น Editor เอง ให้ mark read เฉพาะตัวเองไว้แล้ว)
       const newNotif = {
         id: `NOTIF-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`,
         type: 'SUBTASK_ADDED',
@@ -2905,9 +4320,10 @@
       if (!target) return;
 
       pendingDeleteSubtask = null;
+      pendingDeleteClosedId = null;
       pendingDeleteTaskId = taskId;
       document.getElementById('delete-modal-title').textContent = 'ยืนยันการลบรายการงาน';
-      document.getElementById('delete-modal-subtitle').textContent = 'เมื่อลบแล้วระบบจะบันทึกทับลงไฟล์ OneDrive อัตโนมัติ';
+      document.getElementById('delete-modal-subtitle').textContent = 'ลบถาวรโดยไม่นับเข้าสถิติหน้า Results (เหมาะสำหรับงานทดสอบ/สร้างผิด)';
       document.getElementById('delete-confirm-btn-label').textContent = 'ยืนยันลบงานนี้';
       document.getElementById('delete-target-id').textContent = target.id;
       document.getElementById('delete-target-title').textContent = target.title;
@@ -2926,6 +4342,7 @@
       }
 
       pendingDeleteTaskId = null;
+      pendingDeleteClosedId = null;
       pendingDeleteSubtask = { taskId, subtaskId, title: sub.title, jobId: task.id };
       document.getElementById('delete-modal-title').textContent = 'ยืนยันการลบงานย่อย';
       document.getElementById('delete-modal-subtitle').textContent = 'ลบเฉพาะงานย่อยนี้ โดยงานหลัก SEAT ยังคงอยู่ปกติ';
@@ -2935,9 +4352,26 @@
       document.getElementById('delete-confirm-modal').classList.remove('hidden');
     }
 
+    function openDeleteClosedTaskModal(taskId) {
+      if (!canEdit()) return;
+      const target = closedTasks.find(t => t.id === taskId);
+      if (!target) return;
+
+      pendingDeleteTaskId = null;
+      pendingDeleteSubtask = null;
+      pendingDeleteClosedId = taskId;
+      document.getElementById('delete-modal-title').textContent = 'ลบงานออกจากประวัติถาวร';
+      document.getElementById('delete-modal-subtitle').textContent = 'รายการนี้จะหายไปจากสถิติหน้า Results อย่างถาวร';
+      document.getElementById('delete-confirm-btn-label').textContent = 'ยืนยันลบประวัติ';
+      document.getElementById('delete-target-id').textContent = `${target.id} • Archived`;
+      document.getElementById('delete-target-title').textContent = target.title;
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+    }
+
     function closeDeleteConfirmModal() {
       pendingDeleteTaskId = null;
       pendingDeleteSubtask = null;
+      pendingDeleteClosedId = null;
       document.getElementById('delete-confirm-modal').classList.add('hidden');
     }
 
@@ -2955,6 +4389,18 @@
         await persistDatabase(false, true);
         renderAll();
         showToast(`ลบงานย่อย "${title}" ออกจาก ${taskId} เรียบร้อยแล้ว`);
+        return;
+      }
+
+      if (pendingDeleteClosedId) {
+        if (!canEdit()) return;
+        const closedId = pendingDeleteClosedId;
+        closeDeleteConfirmModal();
+        await refreshLatestBeforeWrite();
+        closedTasks = closedTasks.filter(t => t.id !== closedId);
+        await persistDatabase(false);
+        renderAll();
+        showToast(`ลบประวัติงาน ${closedId} ออกจากระบบเรียบร้อยแล้ว`);
         return;
       }
 
@@ -2976,7 +4422,17 @@
       if (!canEdit()) return;
       const task = tasks.find(t => t.id === activeDrawerTaskId);
       if (!task) return;
+      const todayISO = toDateISO(getThailandNow());
       task.status = newStatus;
+      if (newStatus === 'PENDING_CLOSE') {
+        if (!task.completedDate) task.completedDate = todayISO;
+      } else if (newStatus === 'WAITING') {
+        if (!task.waitingSince) task.waitingSince = todayISO;
+        delete task.completedDate;
+      } else {
+        delete task.completedDate;
+        delete task.waitingSince;
+      }
       await persistDatabase(false);
       renderAll();
       const labels = {
@@ -3030,7 +4486,7 @@
       showToast(`บันทึกหลักฐาน ${rev} ลงใน ${task.id} เรียบร้อยแล้ว`);
     }
 
-    // ==================== 10. OUTLOOK AUTO-SYNC SIMULATION & MODALS ====================
+    // ==================== 11. OUTLOOK AUTO-SYNC SIMULATION & MODALS ====================
     async function simulateOutlookSync() {
       if (!canEdit()) return;
       const year = getThailandNow().getFullYear();
@@ -3115,7 +4571,7 @@
       showToast(`สร้างงาน ${id} (${type}) และแตก Process Checkpoints อัตโนมัติแล้ว`);
     }
 
-    // ==================== 11. EOD SEAT CLOSING MODAL ====================
+    // ==================== 12. EOD SEAT CLOSING MODAL (ARCHIVE TO RESULTS) ====================
     function openEodModal() {
       const pending = tasks.filter(t => t.status === 'PENDING_CLOSE');
       const listEl = document.getElementById('eod-list-container');
@@ -3152,11 +4608,34 @@
 
     async function markLegacyClosed(taskId) {
       if (!canEdit()) return;
+      await refreshLatestBeforeWrite();
+      const target = tasks.find(t => t.id === taskId);
+      if (!target) return;
+
+      const todayISO = toDateISO(getThailandNow());
+      const completedDate = inferCompletedDateISO(target) || todayISO;
+      const lead = calcDaysBetweenISO(target.startDate, completedDate);
+      const archived = {
+        ...target,
+        status: 'CLOSED_SEAT',
+        completedDate,
+        closedDate: todayISO,
+        closedBy: currentEditor.name,
+        closedByEmpId: currentEditor.empId,
+        turnaroundDays: (lead !== null && lead >= 0) ? lead : null,
+        wasOnTime: Boolean(target.dueDate && completedDate <= target.dueDate)
+      };
+
+      closedTasks.unshift(archived);
+      if (closedTasks.length > 2000) {
+        closedTasks = closedTasks.slice(0, 2000);
+      }
       tasks = tasks.filter(t => t.id !== taskId);
+
       await persistDatabase(false);
       renderAll();
       openEodModal();
-      showToast(`ปิดงาน ${taskId} ออกจากคิวค้างปิดระบบ SEAT เรียบร้อยแล้ว`);
+      showToast(`ปิดงาน ${taskId} และเก็บประวัติเข้าหน้าสรุปผล (Results) เรียบร้อยแล้ว`);
     }
 
     function copyEodSummary() {
@@ -3173,7 +4652,7 @@
       }
     }
 
-    // ==================== 12. UTILITIES & INIT ====================
+    // ==================== 13. UTILITIES & INIT ====================
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -3202,7 +4681,6 @@
       }, isBell ? 5500 : 3200);
     }
 
-    // ปิด Dropdown กระดิ่งแจ้งเตือนเมื่อคลิกนอกกรอบ
     document.addEventListener('click', (e) => {
       const wrapper = document.getElementById('notif-bell-wrapper');
       const dropdown = document.getElementById('notif-dropdown');
@@ -3228,6 +4706,18 @@
       }
 
       try {
+        const savedClosed = localStorage.getItem(STORAGE_KEY_CLOSED);
+        if (savedClosed) {
+          const parsedClosed = JSON.parse(savedClosed);
+          if (Array.isArray(parsedClosed)) {
+            closedTasks = parsedClosed.map(normalizeTask);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load cached closed tasks:', err);
+      }
+
+      try {
         const savedNotifs = localStorage.getItem(STORAGE_KEY_NOTIFS);
         if (savedNotifs) {
           const parsedNotifs = JSON.parse(savedNotifs);
@@ -3239,7 +4729,6 @@
         console.error('Failed to load cached notifications:', err);
       }
 
-      // กู้คืนสถานะการยืนยันรหัสพนักงานจาก sessionStorage (รีเฟรชหน้าจอไม่หลุด แต่ปิดเบราว์เซอร์จะถูกล้างอัตโนมัติ)
       try {
         const sessionEmpId = sessionStorage.getItem(SESSION_KEY_AUTH_EMP);
         if (sessionEmpId && registeredEmployees[sessionEmpId]) {
