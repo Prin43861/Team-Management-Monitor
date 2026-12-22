@@ -339,7 +339,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h3 class="text-sm font-bold text-slate-900">สถานะความพร้อมของสมาชิกในทีม (PIC Capacity)</h3>
-              <p class="text-[11px] text-slate-500">คลิกที่การ์ดสมาชิกเพื่อกรองกราฟภาระงาน ตารางงาน และไทม์ไลน์เฉพาะคนนั้น</p>
+              <p class="text-[11px] text-slate-500">คลิกที่สมาชิกเพื่อดูกราฟภาระงาน ตารางงานเฉพาะคนนั้น</p>
             </div>
             <button onclick="selectTeamMember(null)" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
               แสดงทุกคน (Show All)
@@ -414,7 +414,7 @@
       <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 class="text-sm sm:text-base font-bold text-slate-900">ไทม์ไลน์กำหนดส่งงาน </h3>
-          <p class="text-[11px] text-slate-500">เส้นประสีแดงคือวันที่ปัจจุบัน (เวลาประเทศไทย) • คลิกที่แถบงานเพื่อดูรายละเอียดและปรับสถานะ</p>
+          <p class="text-[11px] text-slate-500">เส้นประสีแดงคือวันที่ปัจจุบัน • คลิกที่แถบงานเพื่อดูรายละเอียดและปรับสถานะ</p>
         </div>
         <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium">
           <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500"></span>กำลังดำเนินการ</span>
@@ -450,14 +450,14 @@
                 <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
                   <i class="fa-solid fa-chart-pie"></i>
                 </span>
-                <span>สรุปผลการดำเนินงาน &amp; วิเคราะห์ภาระงานทีม (Results)</span>
+                <span>สรุปผลการดำเนินงาน &amp; วิเคราะห์ Workload ภายในทีม </span>
               </h2>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                 <i class="fa-solid fa-shield-halved mr-1"></i>เฉพาะผู้มีสิทธิ์แก้ไข
               </span>
             </div>
             <p class="text-xs text-slate-500 mt-1">
-              เก็บครบทั้งงานที่ดำเนินการอยู่ (<span class="font-mono">tasks</span>) และงานที่ปิดจบใน SEAT แล้ว (<span class="font-mono">closedTasks</span>) เลือกดูตาม <strong>วัน / เดือน / ปี</strong> เพื่อเช็กจำนวนงานที่ PIC เคยได้รับมอบหมายได้ทันที
+              งานทั้งหมดที่ดำเนินการอยู่ (<span class="font-mono">tasks</span>) และงานที่ปิดจบใน SEAT แล้ว (<span class="font-mono">closedTasks</span>) เลือกดูตาม <strong>วัน / เดือน / ปี</strong> เพื่อเช็กจำนวนงานที่ PIC เคยได้รับมอบหมายได้ทันที
             </p>
           </div>
 
@@ -477,7 +477,7 @@
             </button>
             <button type="button" onclick="printResultsReport()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition shadow-xs cursor-pointer">
               <i class="fa-solid fa-print"></i>
-              <span>พิมพ์ / บันทึก PDF</span>
+              <span>Print PDF</span>
             </button>
           </div>
         </div>
